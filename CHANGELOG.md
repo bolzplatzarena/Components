@@ -1,0 +1,35 @@
+# Changelog
+
+The library version follows the Angular version it is built for (0.22.x for Angular 22).
+
+## 0.22.3
+
+First release since 0.21.0. Contains breaking changes, see [Migration from 0.21 to 0.22](projects/components/README.md#migration-from-021-to-022).
+
+### Breaking changes
+
+- Requires Angular 22, Angular Material 22, `@ngx-translate/core` 18 and `@fortawesome/angular-fontawesome` 5.
+- `ComponentsModule` was removed. Use `providePaginatorTexts()` instead of `importProvidersFrom(ComponentsModule)`.
+- Table and dialog moved to their own entry points `@bolzplatzarena/components/table` and `@bolzplatzarena/components/dialog`. The primary entry point only contains the enum helpers and no longer depends on Angular Material.
+- `DialogLayoutComponent` no longer extends `DialogComponent`; its `dialog` input is required.
+- `ComponentsService` was removed (it was unused).
+
+### Features
+
+- strapi: `prioritizeFirstImage` input loads the first image eagerly for LCP.
+
+### Fixes
+
+- button: loading state resets when the action throws, and updates in zoneless apps.
+- table: date columns sort chronologically, rows with missing values sort consistently.
+- table: `editIcon` and `deleteIcon` inputs reach the inner table.
+- table: paginator labels update when translations change.
+- table: layout uses plain CSS, so it no longer needs tailwind in the consuming app.
+- dialog: the Enter key does not submit invalid forms.
+- strapi: strikethrough text is rendered, inline code keeps its formatting with other marks, code blocks keep whitespace.
+- strapi: images always get an alt text, falling back to the caption.
+
+### Build
+
+- Library is built with `@angular/build:library` instead of ng-packagr.
+- FontAwesome icons are imported from the ESM package root (no CommonJS warnings).
