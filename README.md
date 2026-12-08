@@ -112,6 +112,25 @@ The following translation keys are used:
   },
 ```
 
+## Publishing
+
+Push a tag that matches the version in `projects/components/package.json` (for example `0.22.3`).
+The `Publish to npm` workflow builds, tests and lints the library and publishes it via npm trusted publishing.
+
+## Migration from 0.21 to 0.22
+
+0.22 requires Angular 22, `@ngx-translate/core` 18 and `@fortawesome/angular-fontawesome` 5.
+
+- Import the table and dialog from their own entry points:
+
+  ```
+  import { providePaginatorTexts, TableComponent } from '@bolzplatzarena/components/table';
+  import { DialogService } from '@bolzplatzarena/components/dialog';
+  ```
+
+- Replace `importProvidersFrom(ComponentsModule)` with `providePaginatorTexts()` in your providers.
+- `DialogLayoutComponent` requires its `dialog` input.
+
 ## Migration from < 0.15 to > 0.15
 
 As the signal outputs in angular do not have a possibility to check for observers, you need set it update manually using the `actions` input.

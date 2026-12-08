@@ -1,0 +1,34 @@
+name: Publish to npm
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+# Trusted publishing (OIDC): configure this workflow as trusted publisher on npmjs.com, no token needed
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: 'npm'
+      # Trusted publishing needs npm 11.5.1 or newer
+      - run: npm install -g npm@^11.5.1
+      - name: Check tag matches library version
+        run: |
+          version=$(node -p "require('./projects/components/package.json').version")
+          [ "$GITHUB_REF_NAME" = "$version" ] || { echo "Tag $GITHUB_REF_NAME does not match library version $version"; exit 1; }
+      - run: npm install --legacy-peer-deps
+      - run: npm run build-lib
+      - run: npm run test-component
+      - run: npm run lint
+      - run: npm publish
+        working-directory: dist/@bolzplatzarena/components
