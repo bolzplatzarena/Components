@@ -141,4 +141,32 @@ describe('DialogService.confirm', () => {
     expect(action).not.toHaveBeenCalled();
     await expect(service.confirm('dialog.delete')).resolves.toBe(false);
   });
+
+  it('passes button texts and dialog options on, with and without an action', async () => {
+    const open = jest.fn(() => ({ afterClosed: (): Observable<undefined> => of(undefined) }));
+    TestBed.configureTestingModule({ providers: [{ provide: MatDialog, useValue: { open } }] });
+    const service = TestBed.inject(DialogService);
+    const expected = { disableClose: false, width: '300px', data: { translateKey: 'dialog.delete', okayKey: 'delete', cancelKey: undefined } };
+    const options = { okayKey: 'delete', width: '300px', disableClose: false };
+    const action = jest.fn();
+
+    await expect(service.confirm('dialog.delete', options)).resolves.toBe(false);
+    await service.confirm('dialog.delete', action, options);
+
+    expect(open).toHaveBeenNthCalledWith(1, expect.anything(), expected);
+    expect(open).toHaveBeenNthCalledWith(2, expect.anything(), expected);
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it('shows the custom button texts', async () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    const result = TestBed.inject(DialogService).confirm('dialog.delete', { okayKey: 'delete', cancelKey: 'keep' });
+    TestBed.tick();
+    const [cancel, okay] = Array.from(document.querySelectorAll<HTMLButtonElement>('mat-dialog-actions button'));
+
+    expect(cancel.textContent).toContain('keep');
+    expect(okay.textContent).toContain('delete');
+    okay.click();
+    await expect(result).resolves.toBe(true);
+  });
 });

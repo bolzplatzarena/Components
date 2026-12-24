@@ -16,6 +16,9 @@ import { FormDialogComponent } from '../form-dialog.component';
 export class DialogLayoutComponent<T> implements OnInit {
   readonly dialog = input.required<DialogComponent<T>>();
   readonly translateKey = input.required<string>();
+  /** Translation keys of the button labels. */
+  readonly okayKey = input('bpa.global.okay');
+  readonly cancelKey = input('bpa.global.no');
 
   protected valid$!: Observable<boolean>;
 

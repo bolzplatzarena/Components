@@ -1,5 +1,5 @@
 // services
-export { DialogService } from './services/dialog.service';
+export { ConfirmOptions, DialogOptions, DialogService } from './services/dialog.service';
 // components
 export { DialogComponent } from './components/dialog.component';
 export { FormDialogComponent } from './components/form-dialog.component';
