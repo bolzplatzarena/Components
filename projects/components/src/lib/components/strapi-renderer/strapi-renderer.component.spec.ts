@@ -37,6 +37,29 @@ describe('StrapiRendererComponent', () => {
     expect(alts).toEqual(['Team photo', '']);
   });
 
+  it('nests lists inside the preceding item with only valid list children', () => {
+    const createItem = (text: string): object => ({ type: 'list-item', children: [{ type: 'text', text }] });
+    const fixture = TestBed.createComponent(StrapiRendererComponent);
+    fixture.componentRef.setInput('content', [
+      { type: 'list', format: 'unordered', children: [createItem('a'), { type: 'list', format: 'ordered', children: [createItem('a1')] }, createItem('b')] },
+    ]);
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    expect(Array.from(root.querySelectorAll('ul > li, ol > li')).map(li => li.textContent.trim())).toEqual(['aa1', 'a1', 'b']);
+    expect(root.querySelector('ul > li > ol > li')?.textContent).toBe('a1');
+    expect(root.querySelectorAll('ul > :not(li), ol > :not(li)').length).toBe(0);
+  });
+
+  it('adds no whitespace around text, as line breaks are preserved', () => {
+    const fixture = TestBed.createComponent(StrapiRendererComponent);
+    const children = [{ type: 'text', text: 'a\nb' }, { type: 'text', text: 'c', bold: true }, { type: 'text', text: 'd', code: true }];
+    fixture.componentRef.setInput('content', [{ type: 'paragraph', children }]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('p').textContent).toBe('a\nbcd');
+  });
+
   it('loads all images lazily by default', () => {
     expect(render(false).map(img => img.getAttribute('loading'))).toEqual(['lazy', 'lazy']);
   });

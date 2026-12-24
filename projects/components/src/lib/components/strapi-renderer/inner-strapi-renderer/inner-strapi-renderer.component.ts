@@ -1,4 +1,4 @@
-import { JsonPipe } from '@angular/common';
+import { JsonPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import {
   CodeBlockNode,
@@ -17,12 +17,15 @@ import { CodeRendererComponent } from '../code-renderer/code-renderer.component'
 import { HeadingRendererComponent } from '../heading-renderer/heading-renderer.component';
 import { ImageRendererComponent } from '../image-renderer/image-renderer.component';
 import { LinkRendererComponent } from '../link-renderer/link-renderer.component';
-import { ListItemRendererComponent } from '../list-renderer/list-item-renderer/list-item-renderer.component';
-import { ListRendererComponent } from '../list-renderer/list-renderer.component';
 import { QuoteRendererComponent } from '../quote-renderer/quote-renderer.component';
 import { TextRendererComponent } from '../text-renderer/text-renderer.component';
 
-type SupportedNodes = RootNode | DefaultInlineNode | ListItemInlineNode;
+type SupportedNodes = RootNode | DefaultInlineNode;
+
+interface ListEntry {
+  item?: ListItemInlineNode;
+  lists: ListBlockNode[];
+}
 
 @Component({
   selector: 'bpa-inner-strapi-renderer',
@@ -32,10 +35,9 @@ type SupportedNodes = RootNode | DefaultInlineNode | ListItemInlineNode;
     HeadingRendererComponent,
     CodeRendererComponent,
     QuoteRendererComponent,
-    ListRendererComponent,
-    ListItemRendererComponent,
     ImageRendererComponent,
     JsonPipe,
+    NgTemplateOutlet,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './inner-strapi-renderer.component.html',
@@ -54,6 +56,20 @@ export class InnerStrapiRendererComponent {
   protected readonly isCode = (node: SupportedNodes): node is CodeBlockNode => node.type === 'code';
   protected readonly isQuote = (node: SupportedNodes): node is QuoteBlockNode => node.type === 'quote';
   protected readonly isList = (node: SupportedNodes): node is ListBlockNode => node.type === 'list';
-  protected readonly isListItem = (node: SupportedNodes): node is ListItemInlineNode => node.type === 'list-item';
   protected readonly isImage = (node: SupportedNodes): node is ImageBlockNode => node.type === 'image';
+
+  /** Strapi puts nested lists next to the items, valid HTML needs them inside the preceding item. */
+  protected groupItems(list: ListBlockNode): ListEntry[] {
+    const entries: ListEntry[] = [];
+    for (const child of list.children) {
+      if (child.type === 'list-item') {
+        entries.push({ item: child, lists: [] });
+      } else if (entries.length) {
+        entries[entries.length - 1].lists.push(child);
+      } else {
+        entries.push({ lists: [child] });
+      }
+    }
+    return entries;
+  }
 }

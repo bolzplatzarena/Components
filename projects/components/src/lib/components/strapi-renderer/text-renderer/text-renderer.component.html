@@ -1,7 +1,1 @@
-@if (content().code) {
-  <code [style]="textStyle()">{{ content().text }}</code>
-} @else if (textStyle().length) {
-  <span [style]="textStyle()">{{ content().text }}</span>
-} @else {
-  {{ content().text }}
-}
+@if (content().code) {<code [style]="textStyle()">{{ content().text }}</code>} @else if (textStyle().length) {<span [style]="textStyle()">{{ content().text }}</span>} @else {{{ content().text }}}

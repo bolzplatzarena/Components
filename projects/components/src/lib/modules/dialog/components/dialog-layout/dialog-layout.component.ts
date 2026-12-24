@@ -19,6 +19,12 @@ export class DialogLayoutComponent<T> implements OnInit {
 
   protected valid$!: Observable<boolean>;
 
+  // without registered Enter key a form dialog ignores Enter in its fields, other dialogs start with the OK button focused
+  protected get enterHint(): boolean {
+    const dialog = this.dialog();
+    return dialog.submitsOnEnter || !(dialog instanceof FormDialogComponent);
+  }
+
   ngOnInit(): void {
     const dialog = this.dialog();
     if (dialog instanceof FormDialogComponent) {

@@ -60,7 +60,7 @@
       "select": "Select options with enumeration",
       "pipe": "Pipe",
       "static_data": "Using of static data",
-      "no_paging": "No paging (only first page is shown)",
+      "no_paging": "No paging",
       "observables": "Using of observables",
       "dialogs": "Usage of dialogs",
       "strapi": "Strapi renderer",
@@ -85,7 +85,8 @@
         "next-page": "Next page",
         "last-page": "Last page",
         "first-page": "First page",
-        "previous-page": "Previous page"
+        "previous-page": "Previous page",
+        "loading": "Loading table"
       }
     }
   },

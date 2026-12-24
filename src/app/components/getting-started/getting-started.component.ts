@@ -39,6 +39,7 @@ import { ColumnConfig, ColumnType, providePaginatorTexts, TableComponent } from 
         "page": "Page {{ page }} of {{ amountPages }}",
         "first-page": "First page",
         "previous-page": "Previous page",
+        "loading": "Loading table",
         "next-page": "Next page",
         "last-page": "Last page"
       }

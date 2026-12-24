@@ -45,6 +45,7 @@ In the template of your components you can add the following
 <bpa-table [columnConfig]="config"
            [columns]="['name', 'level', 'type', 'health', 'birthday']"
            [dataset]="data"
+           [actions]="{ delete: true, edit: true, rowClicked: false }"
            (deleteEvent)="die($event)"
            (editEvent)="view($event)"
            translateKey="hero.components.hero-list."></bpa-table>
@@ -58,9 +59,22 @@ Sorting is enabled by default but it can be disabled by setting `sortable` to fa
 
 ### Actions
 
-If you listen to the `delete` event, the corresponding action icon is automatically added to th columns.
+Enable the actions you handle with the `actions` input. `edit` and `delete` add an action menu to each row,
+`rowClicked` makes the rows clickable with the mouse and the Enter key:
 
-If you listen to the `edit` event, the corresponding action icon is automatically added to th columns.
+```
+<bpa-table [columns]="columns"
+           [dataset]="data"
+           [actions]="{ edit: true, delete: true, rowClicked: true }"
+           (editEvent)="edit($event)"
+           (deleteEvent)="delete($event)"
+           (rowClicked)="view($event)"></bpa-table>
+```
+
+### Small screens
+
+The table does not scroll on its own, because that would break its sticky header. Wrap it in an element with `overflow: auto`
+if it can get wider than the screen.
 
 ### Column Configuration
 
@@ -75,7 +89,15 @@ The column configuration can be used for custom columns:
 
 #### Date
 
-The input needs to be a date and will be formatted probably
+The value (a `Date`, ISO string or timestamp) is formatted with the date pipe in the current ngx-translate language.
+Register the Angular locale data of every language other than English, otherwise the date is formatted with `LOCALE_ID`:
+
+```
+import { registerLocaleData } from '@angular/common';
+import localeDe from '@angular/common/locales/de';
+
+registerLocaleData(localeDe);
+```
 
 #### Enum
 
@@ -106,7 +128,8 @@ The following translation keys are used:
         "next-page": "Nächste Seite",
         "last-page": "Letzte Seite",
         "first-page": "Erste Seite",
-        "previous-page": "Vorherige Seite"
+        "previous-page": "Vorherige Seite",
+        "loading": "Tabelle wird geladen"
       }
     }
   },
@@ -128,15 +151,13 @@ The following translation keys are used:
 
 ## Migration from < 0.15 to > 0.15
 
-As the signal outputs in angular do not have a possibility to check for observers, you need set it update manually using the `actions` input.
+As the signal outputs in angular do not have a possibility to check for observers, you need to enable the actions with the `actions` input, see [Actions](#actions).
 
 ## Strapi
 
 The library includes a component to display content of the wysiwyg editor of strapi.
 
 There is a single entry point for the strap called ```@bolzplatzarena/components/strapi```. Everything is standalone no module needs to be imported.
-
-```
 
 ### Support
 
@@ -148,6 +169,8 @@ The component supports the following types:
   - bold
   - italic
   - underline
+  - strikethrough
+  - inline code
   - hyperlink
 - headlines 1 - 6
 - list

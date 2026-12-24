@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -93,6 +93,19 @@ describe('FormDialogComponent', () => {
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelectorAll('button')[1].disabled).toBe(false);
+  });
+
+  it('mentions Enter on the OK button only where Enter works', () => {
+    const getOkText = (component: Type<unknown>, registerEnterKey = false): string => {
+      const fixture = TestBed.createComponent(component);
+      (fixture.componentInstance as { registerEnterKey: boolean }).registerEnterKey = registerEnterKey;
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelectorAll('button')[1].textContent;
+    };
+
+    expect(getOkText(NameDialogComponent)).not.toContain('(Enter)');
+    expect(getOkText(NameDialogComponent, true)).toContain('(Enter)');
+    expect(getOkText(PlainDialogWithFormPropertyComponent)).toContain('(Enter)');
   });
 
   it('closes with the form value when valid', () => {

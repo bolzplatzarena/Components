@@ -24,12 +24,20 @@ First release since 0.21.0. Contains breaking changes, see [Migration from 0.21 
 - table: date columns sort chronologically, rows with missing values sort consistently.
 - table: `editIcon` and `deleteIcon` inputs reach the inner table.
 - table: paginator labels update when translations change.
+- table: dates follow the current ngx-translate language if its Angular locale data is registered.
+- table: `getter` values are also shown in date and enum columns, not only used for sorting.
+- table: clickable rows can be focused and activated with the Enter key.
+- table: progress bar and action button have a translated label for screen readers. The progress bar uses the new translation key `bpa.components.table.loading`.
 - table: layout uses plain CSS, so it no longer needs tailwind in the consuming app.
 - dialog: the Enter key does not submit invalid forms.
+- dialog: the OK button only mentions Enter where the key submits the dialog.
 - strapi: strikethrough text is rendered, inline code keeps its formatting with other marks, code blocks keep whitespace.
+- strapi: line breaks inside text blocks are kept, and no extra spaces are added around formatted text.
+- strapi: lists render valid HTML, nested lists are placed inside the preceding item.
 - strapi: images always get an alt text, falling back to the caption.
 
 ### Build
 
 - Library is built with `@angular/build:library` instead of ng-packagr.
 - FontAwesome icons are imported from the ESM package root (no CommonJS warnings).
+- `npm ci` works without `--legacy-peer-deps`.

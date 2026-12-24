@@ -59,7 +59,7 @@
       "enum_options": "Select Options mit Enumerationen",
       "pipe": "Pipe",
       "static_data": "Verwendung von statischen Daten",
-      "no_paging": "Verwendung ohne Paging (nur erste Seite wird gezeigt)",
+      "no_paging": "Verwendung ohne Paging",
       "observables": "Verwendung von Observables",
       "dialogs": "Verwendung von Dialogen",
       "strapi": "Strapi Renderer",
@@ -84,7 +84,8 @@
         "next-page": "Nächste Seite",
         "last-page": "Letzte Seite",
         "first-page": "Erste Seite",
-        "previous-page": "Vorherige Seite"
+        "previous-page": "Vorherige Seite",
+        "loading": "Tabelle wird geladen"
       }
     }
   },
