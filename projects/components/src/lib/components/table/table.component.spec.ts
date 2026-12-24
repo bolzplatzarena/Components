@@ -86,6 +86,22 @@ describe('TableComponent', () => {
     expect(getRows().map(([name]) => name)).toEqual(['Thor!']);
   });
 
+  it('updates translated cells and the filter result when the language changes', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('de', { hero: { kind: { fighter: 'Krieger', spy: 'Agentin' } } });
+    translate.use('de');
+    await fixture.whenStable();
+    expect(getRows().map(([, kind]) => kind)).toEqual(['Krieger', '', 'Agentin']);
+
+    fixture.componentInstance.filter.set('krieger');
+    await fixture.whenStable();
+    expect(getRows().map(([name]) => name)).toEqual(['Thor!']);
+
+    translate.use('en');
+    await fixture.whenStable();
+    expect(getRows()).toEqual([]);
+  });
+
   it('shows the empty text only for loaded tables without rows', async () => {
     const getEmptyText = (): string | undefined => fixture.nativeElement.querySelector('.empty')?.textContent.trim();
     expect(getEmptyText()).toBeUndefined();

@@ -1,5 +1,6 @@
 import { LowerCasePipe, NgTemplateOutlet } from '@angular/common';
 import { AfterViewInit, ChangeDetectionStrategy, Component, inject, input, OnChanges, output, TemplateRef, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
@@ -10,6 +11,7 @@ import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontaweso
 import { IconName } from '@fortawesome/fontawesome-svg-core';
 import { faAddressCard, faEllipsisVertical, faSkullCrossbones } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { merge } from 'rxjs';
 import { Dictionary } from '../../../models/dictionary.model';
 import { LocalizedDatePipe } from '../../../pipes/localized-date.pipe';
 import { getKeyString } from '../../../utils/utils';
@@ -95,9 +97,13 @@ export class InnerTableComponent<T> implements OnChanges, AfterViewInit {
   constructor() {
     // default icons of the table; custom editIcon/deleteIcon must be registered by the app
     inject(FaIconLibrary).addIcons(faAddressCard, faSkullCrossbones, faEllipsisVertical);
+    // the filter searches translated text, so it has to run again when the texts change
+    merge(this.translate.onLangChange, this.translate.onTranslationChange, this.translate.onFallbackLangChange)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => (this.dataSource.filter = this.getFilter()));
   }
 
-  protected dataSource!: MatTableDataSource<T>;
+  protected dataSource = new MatTableDataSource<T>();
 
   ngOnChanges(): void {
     this.dataSource = new MatTableDataSource<T>(this.dataset());
@@ -109,7 +115,7 @@ export class InnerTableComponent<T> implements OnChanges, AfterViewInit {
     this.dataSource.sortingDataAccessor = (item: T, property: string): string | number => this.getSortingAccessor(item, property) as string | number;
     // search what the user sees, not the raw values
     this.dataSource.filterPredicate = (item: T, filter: string): boolean => this.columns().some(column => this.getText(item, column).toLowerCase().includes(filter));
-    this.dataSource.filter = this.filter().trim().toLowerCase();
+    this.dataSource.filter = this.getFilter();
     const paginator = this.paginator();
     if (paginator) {
       this.dataSource.paginator = paginator;
@@ -133,6 +139,10 @@ export class InnerTableComponent<T> implements OnChanges, AfterViewInit {
 
   protected editAction(item: T): void {
     this.editEvent.emit(item);
+  }
+
+  private getFilter(): string {
+    return this.filter().trim().toLowerCase();
   }
 
   protected getRowActions(item: T): RowAction<T>[] {
