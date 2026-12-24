@@ -15,6 +15,10 @@
     [progress]="progress"
     [loading]="loading"
     [pageSizeOptions]="pageSizeOptions()"
+    [rowActions]="rowActions()"
+    [cellTemplates]="cellTemplates()"
+    [defaultSort]="defaultSort()"
+    [filter]="filter()"
     (deleteEvent)="deleteAction($event)"
     (editEvent)="editAction($event)"
     (rowClicked)="rowClicked.emit($event)">

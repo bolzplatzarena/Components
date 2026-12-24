@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, input, OnChanges, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, contentChildren, input, OnChanges, output } from '@angular/core';
+import { Sort } from '@angular/material/sort';
 import { IconName } from '@fortawesome/fontawesome-svg-core';
-import { ColumnConfig, InnerTableComponent } from './inner-table/inner-table.component';
+import { CellTemplateDirective } from './cell-template.directive';
+import { ColumnConfig, InnerTableComponent, RowAction } from './inner-table/inner-table.component';
 
 @Component({
   selector: 'bpa-table',
@@ -29,6 +31,15 @@ export class TableComponent<T> implements OnChanges {
     rowClicked: false,
   });
 
+  /** Additional entries of the action menu, shown between edit and delete. */
+  readonly rowActions = input<RowAction<T>[]>([]);
+  readonly defaultSort = input<Sort>();
+  /** Shows only rows with this text in one of the visible columns. */
+  readonly filter = input('');
+
+  protected readonly cells = contentChildren(CellTemplateDirective);
+  protected readonly cellTemplates = computed(() => Object.fromEntries(this.cells().map(cell => [cell.column(), cell.template])));
+
   readonly rowClicked = output<T>();
   readonly deleteEvent = output<T>();
   readonly editEvent = output<T>();
@@ -44,7 +55,7 @@ export class TableComponent<T> implements OnChanges {
 
   ngOnChanges(): void {
     this.displayedColumns = [...this.columns()];
-    if (this.actions().delete || this.actions().edit) {
+    if (this.actions().delete || this.actions().edit || this.rowActions().length) {
       this.displayedColumns.push('actions');
     }
 

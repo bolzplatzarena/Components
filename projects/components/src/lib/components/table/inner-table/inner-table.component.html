@@ -1,18 +1,12 @@
-<table [dataSource]="dataSource" [matSortDisabled]="!sortable()" class="mat-elevation-z8" mat-table matSort>
+<table [dataSource]="dataSource" [matSortActive]="defaultSort()?.active ?? ''" [matSortDirection]="defaultSort()?.direction ?? ''" [matSortDisabled]="!sortable()" class="mat-elevation-z8" mat-table matSort>
   @for (column of columns(); track column) {
     <ng-container [matColumnDef]="column">
       <th *matHeaderCellDef mat-header-cell mat-sort-header [class]="columnConfig()?.[column]?.cssClass">{{ translateKey() + column | lowercase | translate }}</th>
-      <td *matCellDef="let element" mat-cell>
-        @switch ($safeNavigationMigration(columnConfig()?.[column]?.type)) {
-          @case (ColumnType.Date) {
-            {{ $any(getValue(element, column)) | localizedDate: currentLang() }}
-          }
-          @case (ColumnType.Enum) {
-            {{ translateKey() + column + '.' + (getValue(element, column) | enumKey: columnConfig()![column].args!) | lowercase | translate }}
-          }
-          @default {
-            {{ getValue(element, column) }}
-          }
+      <td *matCellDef="let element" mat-cell [class]="columnConfig()?.[column]?.cssClass">
+        @if (cellTemplates()[column]; as template) {
+          <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: element }"></ng-container>
+        } @else {
+          {{ getText(element, column) }}
         }
       </td>
     </ng-container>
@@ -23,9 +17,11 @@
       {{ translateKey() + 'actions' | lowercase | translate }}
     </th>
     <td *matCellDef="let element" mat-cell style="text-align: center">
-      <button [matMenuTriggerData]="{ element: element }" [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()" [attr.aria-label]="translateKey() + 'actions' | lowercase | translate" mat-icon-button>
-        <fa-icon icon="ellipsis-vertical"></fa-icon>
-      </button>
+      @if (edit() || delete() || getRowActions(element).length) {
+        <button [matMenuTriggerData]="{ element: element }" [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()" [attr.aria-label]="translateKey() + 'actions' | lowercase | translate" mat-icon-button>
+          <fa-icon icon="ellipsis-vertical"></fa-icon>
+        </button>
+      }
     </td>
   </ng-container>
 
@@ -47,6 +43,14 @@
     (click)="rowClickedObserved() && rowClicked.emit(row)"
     (keydown.enter)="rowClickedObserved() && $event.target === $event.currentTarget && rowClicked.emit(row)"
     mat-row></tr>
+
+  <tr *matNoDataRow class="mat-mdc-row">
+    <td [colSpan]="displayedColumns().length" class="mat-mdc-cell empty">
+      @if (!loading()) {
+        {{ 'bpa.components.table.empty' | translate }}
+      }
+    </td>
+  </tr>
 </table>
 <div class="spacer"></div>
 @if (paging() && dataset()) {
@@ -59,6 +63,12 @@
       <button mat-menu-item (click)="editAction(element)">
         <fa-icon [icon]="editIcon()"></fa-icon>
         <span>&nbsp;&nbsp;{{ translateKey() + 'action.edit' | translate }}</span>
+      </button>
+    }
+    @for (action of getRowActions(element); track action.name) {
+      <button mat-menu-item (click)="action.action(element)">
+        <fa-icon [icon]="action.icon"></fa-icon>
+        <span>&nbsp;&nbsp;{{ translateKey() + 'action.' + action.name | translate }}</span>
       </button>
     }
     @if (delete()) {

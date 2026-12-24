@@ -66,6 +66,7 @@ describe('InnerTableComponent cells and rows', () => {
     const fixture = TestBed.createComponent(InnerTableComponent<Row>);
     fixture.componentRef.setInput('columns', ['birthday']);
     fixture.componentRef.setInput('displayedColumns', ['birthday', 'actions']);
+    fixture.componentRef.setInput('edit', true);
     fixture.componentRef.setInput('columnConfig', columnConfig);
     fixture.componentRef.setInput('dataset', [row]);
     fixture.detectChanges();

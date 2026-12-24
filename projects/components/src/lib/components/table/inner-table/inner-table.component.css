@@ -17,3 +17,8 @@ mat-paginator {
   position: sticky;
   bottom: 0;
 }
+
+.empty {
+  padding: 16px;
+  text-align: center;
+}
