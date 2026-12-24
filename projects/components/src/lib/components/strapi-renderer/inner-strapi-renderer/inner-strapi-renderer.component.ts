@@ -1,8 +1,7 @@
 import { JsonPipe, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import {
   CodeBlockNode,
-  DefaultInlineNode,
   HeadingBlockNode,
   ImageBlockNode,
   LinkInlineNode,
@@ -10,17 +9,16 @@ import {
   ListItemInlineNode,
   ParagraphBlockNode,
   QuoteBlockNode,
-  RootNode,
+  StrapiNode,
   TextInlineNode,
 } from '../../../models/strapi-content.model';
+import { STRAPI_TEMPLATES } from '../block-template.directive';
 import { CodeRendererComponent } from '../code-renderer/code-renderer.component';
 import { HeadingRendererComponent } from '../heading-renderer/heading-renderer.component';
 import { ImageRendererComponent } from '../image-renderer/image-renderer.component';
 import { LinkRendererComponent } from '../link-renderer/link-renderer.component';
 import { QuoteRendererComponent } from '../quote-renderer/quote-renderer.component';
 import { TextRendererComponent } from '../text-renderer/text-renderer.component';
-
-type SupportedNodes = RootNode | DefaultInlineNode;
 
 interface ListEntry {
   item?: ListItemInlineNode;
@@ -43,20 +41,22 @@ interface ListEntry {
   templateUrl: './inner-strapi-renderer.component.html',
 })
 export class InnerStrapiRendererComponent {
-  readonly content = input.required<SupportedNodes[]>();
+  readonly content = input.required<StrapiNode[]>();
   readonly debug = input.required<boolean>();
   readonly prioritizeFirstImage = input(false);
 
+  protected readonly templates = inject(STRAPI_TEMPLATES);
+
   protected readonly firstImageIndex = computed(() => this.content().findIndex(node => node.type === 'image'));
 
-  protected readonly isParagraph = (node: SupportedNodes): node is ParagraphBlockNode => node.type === 'paragraph';
-  protected readonly isText = (node: SupportedNodes): node is TextInlineNode => node.type === 'text';
-  protected readonly isLink = (node: SupportedNodes): node is LinkInlineNode => node.type === 'link';
-  protected readonly isHeading = (node: SupportedNodes): node is HeadingBlockNode => node.type === 'heading';
-  protected readonly isCode = (node: SupportedNodes): node is CodeBlockNode => node.type === 'code';
-  protected readonly isQuote = (node: SupportedNodes): node is QuoteBlockNode => node.type === 'quote';
-  protected readonly isList = (node: SupportedNodes): node is ListBlockNode => node.type === 'list';
-  protected readonly isImage = (node: SupportedNodes): node is ImageBlockNode => node.type === 'image';
+  protected readonly isParagraph = (node: StrapiNode): node is ParagraphBlockNode => node.type === 'paragraph';
+  protected readonly isText = (node: StrapiNode): node is TextInlineNode => node.type === 'text';
+  protected readonly isLink = (node: StrapiNode): node is LinkInlineNode => node.type === 'link';
+  protected readonly isHeading = (node: StrapiNode): node is HeadingBlockNode => node.type === 'heading';
+  protected readonly isCode = (node: StrapiNode): node is CodeBlockNode => node.type === 'code';
+  protected readonly isQuote = (node: StrapiNode): node is QuoteBlockNode => node.type === 'quote';
+  protected readonly isList = (node: StrapiNode): node is ListBlockNode => node.type === 'list';
+  protected readonly isImage = (node: StrapiNode): node is ImageBlockNode => node.type === 'image';
 
   /** Strapi puts nested lists next to the items, valid HTML needs them inside the preceding item. */
   protected groupItems(list: ListBlockNode): ListEntry[] {
