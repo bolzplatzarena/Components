@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatTabsModule} from '@angular/material/tabs';
-import {RootNode, StrapiRendererComponent} from '@bolzplatzarena/components/strapi';
+import {RootNode, StrapiBlockDirective, StrapiRendererComponent} from '@bolzplatzarena/components/strapi';
 import {FaIconLibrary} from '@fortawesome/angular-fontawesome';
 import { faArrowUp, faEllipsisVertical, faFile, faTrash } from '@fortawesome/free-solid-svg-icons';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
@@ -31,6 +31,7 @@ import * as en from './i18n/en.json';
     FullTableComponent,
     GettingStartedComponent,
     LoadingComponent,
+    StrapiBlockDirective,
     StrapiRendererComponent,
     CodeBlockComponent,
   ],
@@ -41,6 +42,12 @@ export class AppComponent {
 
 <!-- content starts with an image above the fold -->
 <bpa-strapi-renderer [content]="content" [prioritizeFirstImage]="true"></bpa-strapi-renderer>`;
+  protected readonly strapiCustomExample = `<bpa-strapi-renderer [content]="content">
+  <ng-template bpaStrapiBlock="quote" let-node>
+    <strong>„<bpa-strapi-renderer [content]="node.children"></bpa-strapi-renderer>“</strong>
+  </ng-template>
+</bpa-strapi-renderer>`;
+  protected readonly strapiQuote: RootNode[] = [{ type: 'quote', children: [{ type: 'text', text: 'Mein cooles Zitat' }] }];
   protected readonly strapiContent: RootNode[] = [
     {
       "type": "image",

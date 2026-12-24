@@ -12,6 +12,7 @@
       "pipe": "Die Pipe gibt euch die Möglichkeit den Enum-Schlüssel in einer View zu nutzen. Dies ist vor allem dann wichtig, wenn das Enum nicht auf einem String basiert.",
       "dialogs": "Diese Bibliothek gibt einige Möglichkeiten, einfach Dialoge zu erstellen und vorgefertigte Dialoge zu nutzen.",
       "strapi": "Der Strapi-Renderer stellt Rich-Text-Blöcke aus Strapi (Absätze, Überschriften, Listen, Zitate, Code, Bilder und Links) dar. Mit debug = true werden nicht unterstützte Knoten als JSON ausgegeben. Bilder werden lazy geladen; steht oben ein Bild im sichtbaren Bereich, lädt prioritizeFirstImage = true das erste Bild sofort mit hoher Priorität (dazu ein preconnect zum Bildserver in index.html eintragen).",
+      "strapi_custom": "Mit ng-template bpaStrapiBlock ersetzt man die Darstellung eines Blocktyps, hier die der Zitate:",
       "loading_button": "Unterschiedliche Varianten des Loading-Buttons. Der Button ruft die übergebene Funktion auf, zeigt einen Spinner und bleibt deaktiviert, bis das zurückgegebene Promise abgeschlossen ist (auch im Fehlerfall).",
       "install": "Installiere die Bibliothek zusammen mit ihren Peer Dependencies.",
       "providers": "Ein Modul ist nicht nötig: Komponenten, Pipes und der DialogService werden direkt importiert bzw. injiziert, die Tabelle registriert ihre Icons selbst. Stelle ngx-translate bereit und optional providePaginatorTexts(), damit der Paginator der Tabelle übersetzt wird. Wer eigene Texte möchte, stellt stattdessen einen eigenen MatPaginatorIntl bereit.",
@@ -51,10 +52,12 @@
         "delete": "deleteEvent - die Aktion Löschen wurde gewählt (benötigt actions.delete)"
       },
       "button_doc": {
-        "type": "type (Pflicht) - 'raised' oder 'stroked'",
-        "function": "function (Pflicht) - () => Promise<void> | void, wird beim Klick aufgerufen; als Arrow-Function-Property definieren, wenn this benötigt wird",
+        "type": "type (Pflicht) - 'raised', 'stroked', 'flat', 'text' oder 'icon'",
+        "function": "function - () => Promise<void> | void, wird beim Klick aufgerufen; als Arrow-Function-Property definieren, wenn this benötigt wird",
         "color": "color (Standard: 'primary') - 'primary', 'accent' oder 'warn'",
-        "disabled": "disabled (Standard: false) - deaktiviert den Button"
+        "disabled": "disabled (Standard: false) - deaktiviert den Button",
+        "submit": "submit (Standard: false) - schickt das umgebende Formular ab",
+        "aria_label": "ariaLabel - Beschriftung für Screenreader, nötig bei type 'icon'"
       }
     },
     "headline": {
@@ -129,7 +132,9 @@
   "dialog": {
     "confirm_delete": {
       "title": "Löschen bestätigen",
-      "content": "Wollen Sie diesen Eintrag wirklich löschen?"
+      "content": "Wollen Sie diesen Eintrag wirklich löschen?",
+      "okay": "Löschen",
+      "cancel": "Behalten"
     },
     "simple_dialog": {
       "title": "Einfacher Dialog",
@@ -139,7 +144,8 @@
       "title": "Bestätigung",
       "content": "Der Service bietet die Möglichkeit nach eine Bestätigung zu fragen. Dabei kann man das Ergebnis selbst auswerden oder die Methode, welche aufgerufen werden soll gleich mitliefern.",
       "result": "confirm(translateKey) liefert ein Promise mit true oder false:",
-      "action": "confirm(translateKey, action) ruft die Aktion nur bei Okay auf und wartet auf sie:"
+      "action": "confirm(translateKey, action) ruft die Aktion nur bei Okay auf und wartet auf sie:",
+      "options": "Knopftexte (okayKey, cancelKey) und Optionen des Material-Dialogs wie width gibt man als letzten Parameter mit:"
     },
     "layout": {
       "title": "Layout gleich mitliefern lassen",

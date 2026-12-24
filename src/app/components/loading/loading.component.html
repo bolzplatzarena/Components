@@ -5,6 +5,8 @@
   <li>{{ 'content.text.button_doc.function' | translate }}</li>
   <li>{{ 'content.text.button_doc.color' | translate }}</li>
   <li>{{ 'content.text.button_doc.disabled' | translate }}</li>
+  <li>{{ 'content.text.button_doc.submit' | translate }}</li>
+  <li>{{ 'content.text.button_doc.aria_label' | translate }}</li>
 </ul>
 <div class="demo demo-row">
   <bpa-button type="raised" color="accent" [function]="click">
@@ -18,6 +20,15 @@
   </bpa-button>
   <bpa-button type="raised" color="primary" [function]="click">
     {{ longText }}
+  </bpa-button>
+  <bpa-button type="flat" [function]="click">
+    {{ text }}
+  </bpa-button>
+  <bpa-button type="text" [function]="click">
+    {{ text }}
+  </bpa-button>
+  <bpa-button type="icon" [ariaLabel]="text" [function]="click">
+    <fa-icon icon="arrow-up"></fa-icon>
   </bpa-button>
   <bpa-button type="raised" color="primary" [disabled]="true" [function]="click">
     {{ longText }}
