@@ -1,7 +1,8 @@
 import { Directive, inject, InjectionToken, input, Signal, TemplateRef } from '@angular/core';
 import { StrapiNode } from '../../models/strapi-content.model';
 
-export type StrapiBlockType = Exclude<StrapiNode['type'], 'text'>;
+// lists are left out: their items are no blocks, so a renderer inside the template could not show them
+export type StrapiBlockType = Exclude<StrapiNode['type'], 'text' | 'list'>;
 
 export type StrapiTemplates = Partial<Record<StrapiNode['type'], TemplateRef<unknown>>>;
 

@@ -269,8 +269,8 @@ Example template:
 
 ### Custom blocks and router links
 
-Import `StrapiBlockDirective` to replace the output of a block type: `paragraph`, `heading`, `list`, `quote`, `code`, `image`
-or `link`. Render the children with another `bpa-strapi-renderer`, it uses the same templates.
+Import `StrapiBlockDirective` to replace the output of a block type: `paragraph`, `heading`, `quote`, `code`, `image` or `link`.
+Lists cannot be replaced, but links inside them can. Render the children with another `bpa-strapi-renderer`, it uses the same templates.
 
 For example, open internal links with the Angular router (for URLs without query parameters or fragment):
 
