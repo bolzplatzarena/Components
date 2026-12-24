@@ -118,7 +118,8 @@ export class InnerTableComponent<T> implements OnChanges, AfterViewInit {
 
   /** The value a cell shows and is sorted by. */
   protected getValue(item: T, column: string): unknown {
-    return this.columnConfig()?.[column]?.getter?.(item) ?? item[column as keyof T];
+    const getter = this.columnConfig()?.[column]?.getter;
+    return getter ? getter(item) : item[column as keyof T];
   }
 
   private getSortingAccessor(item: T, property: string): string | number | null {

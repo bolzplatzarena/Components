@@ -94,6 +94,16 @@ describe('InnerTableComponent cells and rows', () => {
     expect(getCell(fixture)).toBe('May 5, 1990');
   });
 
+  it('shows and sorts by nothing when the getter returns nothing, instead of the raw value', () => {
+    const getNothing = (): string => undefined as unknown as string;
+    const birthday = { type: ColumnType.Date, getter: getNothing };
+    const fixture = create({ birthday: '2000-01-01' }, { birthday });
+    const { dataSource } = fixture.componentInstance as unknown as { dataSource: MatTableDataSource<Row> };
+
+    expect(getCell(fixture)).toBe('');
+    expect(dataSource.sortingDataAccessor({ birthday: '2000-01-01' }, 'birthday')).toBeNull();
+  });
+
   it('emits rowClicked for Enter on the row, but not on its action button', () => {
     const row = { name: 'thor' };
     const fixture = create(row);
