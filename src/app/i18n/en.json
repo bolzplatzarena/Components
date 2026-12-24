@@ -19,12 +19,16 @@
       "translations": "All texts of the components are translated with ngx-translate. Add these keys to your translation files (or provide your own MatPaginatorIntl).",
       "outputs": "Outputs of bpa-table:",
       "actions_example": "This example enables the actions menu and the row click via the actions input.",
+      "custom_example": "The table is sorted by level, the name is a custom cell, and promote is only available below level 100.",
+      "search": "Search",
       "columns_doc": {
         "date": "type: ColumnType.Date - the value (Date, ISO string or timestamp) is formatted with the date pipe and sorted chronologically",
         "enum": "type: ColumnType.Enum, args: MyEnum - the enum key is translated with translateKey + column + '.' + key",
         "number": "type: ColumnType.Number - the column is sorted numerically",
         "getter": "getter: (item) => value - custom value to display and to sort by",
-        "css": "cssClass - CSS class for the header cell, e.g. to set the width"
+        "css": "cssClass - CSS class for all cells of the column, e.g. for width or alignment",
+        "format": "format - format of date columns as in the date pipe, e.g. 'short' or 'dd.MM.yyyy'",
+        "cell": "ng-template bpaCell=\"column\" - custom content for the cells of a column, let-item provides the row"
       },
       "options_doc": {
         "columns": "columns (required) - the properties to show, in this order",
@@ -36,7 +40,10 @@
         "page_size_options": "pageSizeOptions (default: [10, 20, 50]) - selectable page sizes",
         "progress_bar": "progressBar (default: 'always') - 'always', 'never' or 'auto' (only while loading)",
         "actions": "actions (default: all false) - { delete, edit, rowClicked } enables the actions menu and the row click",
-        "icons": "editIcon / deleteIcon (default: 'address-card' / 'skull-crossbones') - Font Awesome icons of the actions"
+        "icons": "editIcon / deleteIcon (default: 'address-card' / 'skull-crossbones') - Font Awesome icons of the actions",
+        "row_actions": "rowActions - more actions for the menu: { name, icon, action, visible? }; the label is translated with translateKey + 'action.' + name",
+        "default_sort": "defaultSort - initial sorting, e.g. { active: 'name', direction: 'asc' }",
+        "filter": "filter - shows only rows that contain the text in one of the visible columns"
       },
       "outputs_doc": {
         "row_clicked": "rowClicked - a row was clicked (requires actions.rowClicked)",
@@ -51,6 +58,7 @@
       }
     },
     "headline": {
+      "custom_table": "Filter, custom cells and custom actions",
       "first": "Bolzplatzarena Components",
       "examples": "Examples",
       "table": "The table",
@@ -86,7 +94,8 @@
         "last-page": "Last page",
         "first-page": "First page",
         "previous-page": "Previous page",
-        "loading": "Loading table"
+        "loading": "Loading table",
+        "empty": "No entries"
       }
     }
   },
@@ -106,6 +115,7 @@
         "actions": "Actions",
         "action": {
           "edit": "More Details",
+          "promote": "Promote",
           "delete": "Kill"
         }
       }

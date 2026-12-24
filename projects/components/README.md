@@ -32,7 +32,7 @@ Every feature has its own entry point, so you only bundle what you use. The prim
 | Entry point | Contents |
 |---|---|
 | `@bolzplatzarena/components` | `EnumKeyPipe`, `getTranslatableFrom`, `getKeyString`, `isDefined`, `SelectOption` |
-| `@bolzplatzarena/components/table` | `TableComponent`, `ColumnConfig`, `ColumnType`, `providePaginatorTexts`, `PaginatorTexts` |
+| `@bolzplatzarena/components/table` | `TableComponent`, `CellTemplateDirective`, `ColumnConfig`, `ColumnType`, `RowAction`, `providePaginatorTexts`, `PaginatorTexts` |
 | `@bolzplatzarena/components/dialog` | `DialogService`, `DialogComponent`, `FormDialogComponent`, `DialogLayoutComponent` |
 | `@bolzplatzarena/components/button` | `ButtonComponent` |
 | `@bolzplatzarena/components/strapi` | `StrapiRendererComponent`, `RootNode` |
@@ -56,6 +56,12 @@ The only inputs needed are `columns` and `dataset`.
 ### Sorting
 
 Sorting is enabled by default but it can be disabled by setting `sortable` to false.
+Set the initial order with `[defaultSort]="{ active: 'name', direction: 'asc' }"`.
+
+### Filter
+
+`filter` shows only the rows that contain the given text in one of the visible columns. It searches the displayed text,
+so translated enum values and formatted dates are found. For columns with a cell template it searches the value of the column.
 
 ### Actions
 
@@ -70,6 +76,27 @@ Enable the actions you handle with the `actions` input. `edit` and `delete` add 
            (deleteEvent)="delete($event)"
            (rowClicked)="view($event)"></bpa-table>
 ```
+
+Add your own entries with `rowActions`. They appear between edit and delete, and the label is translated with
+`translateKey` + `action.` + `name`. Register the icon in the `FaIconLibrary`.
+
+```
+readonly rowActions: RowAction<Hero>[] = [
+  { name: 'promote', icon: 'arrow-up', action: hero => this.promote(hero), visible: hero => hero.level < 100 },
+];
+```
+
+### Custom cells
+
+Import `CellTemplateDirective` and add a template for the column. Sorting still uses the value of the column.
+
+```
+<bpa-table [columns]="['name', 'level']" [dataset]="data">
+  <ng-template bpaCell="name" let-hero><a [routerLink]="hero.id">{{ hero.name }}</a></ng-template>
+</bpa-table>
+```
+
+If the rows are clickable, call `$event.stopPropagation()` in the click handlers of buttons and links inside the cell.
 
 ### Small screens
 
@@ -99,10 +126,16 @@ import localeDe from '@angular/common/locales/de';
 registerLocaleData(localeDe);
 ```
 
+`format` takes a format of the date pipe, for example `{ type: ColumnType.Date, format: 'short' }`.
+
 #### Enum
 
 This configuration can be used if a property of the data is an enum type. The tables generates are translate key
 automatically, so you can use the translate config file to give the enum value a term.
+
+#### CSS class
+
+`cssClass` is set on the header and all cells of the column, for example to set the width or alignment.
 
 ### Paging
 
@@ -129,7 +162,8 @@ The following translation keys are used:
         "last-page": "Letzte Seite",
         "first-page": "Erste Seite",
         "previous-page": "Vorherige Seite",
-        "loading": "Tabelle wird geladen"
+        "loading": "Tabelle wird geladen",
+        "empty": "Keine Einträge"
       }
     }
   },

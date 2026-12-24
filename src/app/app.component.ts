@@ -3,7 +3,7 @@ import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatTabsModule} from '@angular/material/tabs';
 import {RootNode, StrapiRendererComponent} from '@bolzplatzarena/components/strapi';
 import {FaIconLibrary} from '@fortawesome/angular-fontawesome';
-import { faEllipsisVertical, faFile, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faArrowUp, faEllipsisVertical, faFile, faTrash } from '@fortawesome/free-solid-svg-icons';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {CodeBlockComponent} from './components/code-block/code-block.component';
 import {DialogsComponent} from './components/dialogs/dialogs.component';
@@ -449,6 +449,7 @@ export class AppComponent {
     translate.setTranslation('de', de, true);
     translate.use('de');
 
+    library.addIcons(faArrowUp);
     library.addIcons(faFile);
     library.addIcons(faEllipsisVertical);
     library.addIcons(faTrash);

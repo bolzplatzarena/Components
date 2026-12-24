@@ -8,6 +8,7 @@ First release since 0.21.0. Contains breaking changes, see [Migration from 0.21 
 
 ### Breaking changes
 
+- table: `cssClass` of a column is now also set on its data cells, not only on the header.
 - Requires Angular 22, Angular Material 22, `@ngx-translate/core` 18 and `@fortawesome/angular-fontawesome` 5.
 - `ComponentsModule` was removed. Use `providePaginatorTexts()` instead of `importProvidersFrom(ComponentsModule)`.
 - Table and dialog moved to their own entry points `@bolzplatzarena/components/table` and `@bolzplatzarena/components/dialog`. The primary entry point only contains the enum helpers and no longer depends on Angular Material.
@@ -16,6 +17,11 @@ First release since 0.21.0. Contains breaking changes, see [Migration from 0.21 
 
 ### Features
 
+- table: custom cell content with `<ng-template bpaCell="column" let-item>`.
+- table: own menu entries with `rowActions`, which can be hidden per row.
+- table: `filter` input searches the displayed text of the visible columns.
+- table: `defaultSort` input and `format` for date columns.
+- table: a text is shown when there are no rows. It uses the new translation key `bpa.components.table.empty`.
 - strapi: `prioritizeFirstImage` input loads the first image eagerly for LCP.
 
 ### Fixes

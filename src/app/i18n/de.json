@@ -19,12 +19,16 @@
       "translations": "Alle Texte der Komponenten werden über ngx-translate übersetzt. Diese Schlüssel müssen in den Übersetzungsdateien vorhanden sein (oder man stellt einen eigenen MatPaginatorIntl bereit).",
       "outputs": "Outputs von bpa-table:",
       "actions_example": "Dieses Beispiel aktiviert über den Input actions das Aktionsmenü und den Klick auf eine Zeile.",
+      "custom_example": "Die Tabelle ist nach Level sortiert, der Name ist eine eigene Zelle und Befördern gibt es nur unter Level 100.",
+      "search": "Suchen",
       "columns_doc": {
         "date": "type: ColumnType.Date - der Wert (Date, ISO-String oder Zeitstempel) wird mit der Date-Pipe formatiert und chronologisch sortiert",
         "enum": "type: ColumnType.Enum, args: MyEnum - der Enum-Schlüssel wird über translateKey + Spalte + '.' + Schlüssel übersetzt",
         "number": "type: ColumnType.Number - die Spalte wird numerisch sortiert",
         "getter": "getter: (item) => Wert - eigener Wert zum Anzeigen und Sortieren",
-        "css": "cssClass - CSS-Klasse für die Kopfzelle, z. B. um die Breite festzulegen"
+        "css": "cssClass - CSS-Klasse für alle Zellen der Spalte, z. B. für Breite oder Ausrichtung",
+        "format": "format - Format für Datumsspalten wie bei der Date-Pipe, z. B. 'short' oder 'dd.MM.yyyy'",
+        "cell": "ng-template bpaCell=\"spalte\" - eigener Inhalt für die Zellen einer Spalte, let-item liefert die Zeile"
       },
       "options_doc": {
         "columns": "columns (Pflicht) - die anzuzeigenden Eigenschaften in dieser Reihenfolge",
@@ -36,7 +40,10 @@
         "page_size_options": "pageSizeOptions (Standard: [10, 20, 50]) - wählbare Seitengrößen",
         "progress_bar": "progressBar (Standard: 'always') - 'always', 'never' oder 'auto' (nur während des Ladens)",
         "actions": "actions (Standard: alles false) - { delete, edit, rowClicked } aktiviert das Aktionsmenü und den Klick auf eine Zeile",
-        "icons": "editIcon / deleteIcon (Standard: 'address-card' / 'skull-crossbones') - Font-Awesome-Icons der Aktionen"
+        "icons": "editIcon / deleteIcon (Standard: 'address-card' / 'skull-crossbones') - Font-Awesome-Icons der Aktionen",
+        "row_actions": "rowActions - weitere Aktionen für das Menü: { name, icon, action, visible? }; der Text kommt aus translateKey + 'action.' + name",
+        "default_sort": "defaultSort - Startsortierung, z. B. { active: 'name', direction: 'asc' }",
+        "filter": "filter - zeigt nur Zeilen, die den Text in einer der sichtbaren Spalten enthalten"
       },
       "outputs_doc": {
         "row_clicked": "rowClicked - eine Zeile wurde angeklickt (benötigt actions.rowClicked)",
@@ -51,6 +58,7 @@
       }
     },
     "headline": {
+      "custom_table": "Filter, eigene Zellen und eigene Aktionen",
       "first": "Bolzplatzarena Components",
       "examples": "Beispiele",
       "table": "Die Tabelle",
@@ -85,7 +93,8 @@
         "last-page": "Letzte Seite",
         "first-page": "Erste Seite",
         "previous-page": "Vorherige Seite",
-        "loading": "Tabelle wird geladen"
+        "loading": "Tabelle wird geladen",
+        "empty": "Keine Einträge"
       }
     }
   },
@@ -105,6 +114,7 @@
         "actions": "Actions",
         "action": {
           "edit": "Mehr Details",
+          "promote": "Befördern",
           "delete": "Entlassen"
         }
       }

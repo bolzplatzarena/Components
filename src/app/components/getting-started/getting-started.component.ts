@@ -40,6 +40,7 @@ import { ColumnConfig, ColumnType, providePaginatorTexts, TableComponent } from 
         "first-page": "First page",
         "previous-page": "Previous page",
         "loading": "Loading table",
+        "empty": "No entries",
         "next-page": "Next page",
         "last-page": "Last page"
       }
