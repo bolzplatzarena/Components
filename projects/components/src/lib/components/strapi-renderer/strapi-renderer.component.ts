@@ -7,6 +7,8 @@ import { InnerStrapiRendererComponent } from './inner-strapi-renderer/inner-stra
   imports: [InnerStrapiRendererComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './strapi-renderer.component.html',
+  // inherited by all text blocks to keep line breaks; code blocks set their own white-space
+  styles: ':host { white-space: pre-line; }',
 })
 export class StrapiRendererComponent {
   readonly content = input.required<RootNode[]>();

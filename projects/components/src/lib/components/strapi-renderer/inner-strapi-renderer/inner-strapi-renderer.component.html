@@ -22,13 +22,7 @@
       <bpa-inner-strapi-renderer [content]="contentNode.children" [debug]="debug()"></bpa-inner-strapi-renderer>
     </bpa-heading-renderer>
   } @else if (isList(contentNode)) {
-    <bpa-list-renderer [content]="contentNode">
-      <bpa-inner-strapi-renderer [content]="contentNode.children" [debug]="debug()"></bpa-inner-strapi-renderer>
-    </bpa-list-renderer>
-  } @else if (isListItem(contentNode)) {
-    <bpa-list-item-renderer [content]="contentNode">
-      <bpa-inner-strapi-renderer [content]="contentNode.children" [debug]="debug()"></bpa-inner-strapi-renderer>
-    </bpa-list-item-renderer>
+    <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: contentNode }"></ng-container>
   } @else if (isImage(contentNode)) {
     <bpa-image-renderer [content]="contentNode" [priority]="prioritizeFirstImage() && $index === firstImageIndex()"></bpa-image-renderer>
   } @else if (debug()) {
@@ -37,3 +31,29 @@
     </p>
   }
 }
+
+<!-- ul/ol, li and nested lists must be direct children of each other, so they are not split into components -->
+<ng-template #list let-node>
+  @if (node.format === 'ordered') {
+    <ol>
+      <ng-container [ngTemplateOutlet]="items" [ngTemplateOutletContext]="{ $implicit: node }"></ng-container>
+    </ol>
+  } @else {
+    <ul>
+      <ng-container [ngTemplateOutlet]="items" [ngTemplateOutletContext]="{ $implicit: node }"></ng-container>
+    </ul>
+  }
+</ng-template>
+
+<ng-template #items let-node>
+  @for (entry of groupItems(node); track $index) {
+    <li>
+      @if (entry.item) {
+        <bpa-inner-strapi-renderer [content]="entry.item.children" [debug]="debug()"></bpa-inner-strapi-renderer>
+      }
+      @for (nested of entry.lists; track $index) {
+        <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: nested }"></ng-container>
+      }
+    </li>
+  }
+</ng-template>
