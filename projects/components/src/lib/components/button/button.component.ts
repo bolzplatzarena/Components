@@ -1,7 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { MatButtonAppearance, MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
+const APPEARANCES = { raised: 'elevated', stroked: 'outlined', flat: 'filled', text: 'text' } satisfies Record<string, MatButtonAppearance>;
 
 @Component({
   selector: 'bpa-button',
@@ -10,18 +12,27 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   templateUrl: './button.component.html',
 })
 export class ButtonComponent {
-  readonly type = input.required<'raised' | 'stroked'>();
-  readonly function = input.required<() => Promise<void> | void>();
+  readonly type = input.required<keyof typeof APPEARANCES | 'icon'>();
+  /** Called on click; also when a submit button is triggered with Enter in a form field. */
+  readonly function = input<() => Promise<void> | void>();
+  /** Submits the surrounding form on click. */
+  readonly submit = input(false);
+  /** Needed for icon buttons, as they have no text. */
+  readonly ariaLabel = input<string>();
 
   readonly disabled = input<boolean>(false);
   readonly color = input<'primary' | 'accent' | 'warn'>('primary');
 
   protected readonly loading = signal(false);
+  protected readonly appearance = computed<MatButtonAppearance>(() => {
+    const type = this.type();
+    return type === 'icon' ? 'text' : APPEARANCES[type];
+  });
 
   protected async click(): Promise<void> {
     this.loading.set(true);
     try {
-      await this.function()();
+      await this.function()?.();
     } finally {
       this.loading.set(false);
     }
