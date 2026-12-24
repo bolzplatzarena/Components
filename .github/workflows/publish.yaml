@@ -26,7 +26,7 @@ jobs:
         run: |
           version=$(node -p "require('./projects/components/package.json').version")
           [ "$GITHUB_REF_NAME" = "$version" ] || { echo "Tag $GITHUB_REF_NAME does not match library version $version"; exit 1; }
-      - run: npm install --legacy-peer-deps
+      - run: npm ci
       - run: npm run build-lib
       - run: npm run test-component
       - run: npm run lint
