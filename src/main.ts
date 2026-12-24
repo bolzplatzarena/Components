@@ -1,3 +1,5 @@
+import { registerLocaleData } from '@angular/common';
+import localeDe from '@angular/common/locales/de';
 import { enableProdMode } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { providePaginatorTexts } from '@bolzplatzarena/components/table';
@@ -8,6 +10,9 @@ import { environment } from './environments/environment';
 if (environment.production) {
   enableProdMode();
 }
+
+// lets the table format dates in German
+registerLocaleData(localeDe);
 
 bootstrapApplication(AppComponent, {
   providers: [provideTranslateService(), providePaginatorTexts()],

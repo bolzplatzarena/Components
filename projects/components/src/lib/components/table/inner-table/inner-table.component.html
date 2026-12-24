@@ -5,13 +5,13 @@
       <td *matCellDef="let element" mat-cell>
         @switch ($safeNavigationMigration(columnConfig()?.[column]?.type)) {
           @case (ColumnType.Date) {
-            {{ element[column] | date }}
+            {{ $any(getValue(element, column)) | localizedDate: currentLang() }}
           }
           @case (ColumnType.Enum) {
-            {{ translateKey() + column + '.' + (element[column] | enumKey: columnConfig()![column].args!) | lowercase | translate }}
+            {{ translateKey() + column + '.' + (getValue(element, column) | enumKey: columnConfig()![column].args!) | lowercase | translate }}
           }
           @default {
-            {{ columnConfig()?.[column]?.getter?.(element) ?? element[column] }}
+            {{ getValue(element, column) }}
           }
         }
       </td>
@@ -23,7 +23,7 @@
       {{ translateKey() + 'actions' | lowercase | translate }}
     </th>
     <td *matCellDef="let element" mat-cell style="text-align: center">
-      <button [matMenuTriggerData]="{ element: element }" [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()" aria-label="Actions" mat-icon-button>
+      <button [matMenuTriggerData]="{ element: element }" [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()" [attr.aria-label]="translateKey() + 'actions' | lowercase | translate" mat-icon-button>
         <fa-icon icon="ellipsis-vertical"></fa-icon>
       </button>
     </td>
@@ -32,7 +32,7 @@
   <ng-container matColumnDef="loading">
     <th *matHeaderCellDef [colSpan]="displayedColumns().length + 1" style="padding: 0">
       @if (progress()) {
-        <mat-progress-bar [mode]="loading() ? 'indeterminate' : 'determinate'"></mat-progress-bar>
+        <mat-progress-bar [attr.aria-label]="'bpa.components.table.loading' | translate" [mode]="loading() ? 'indeterminate' : 'determinate'"></mat-progress-bar>
       }
     </th>
   </ng-container>
@@ -40,7 +40,13 @@
   <tr *matHeaderRowDef="displayedColumns(); sticky: true" mat-header-row></tr>
   <tr *matHeaderRowDef="['loading']; sticky: true" mat-header-row style="height: auto"></tr>
 
-  <tr *matRowDef="let row; columns: displayedColumns()" [style]="rowClickedObserved() ? 'cursor: pointer' : ''" (click)="rowClickedObserved() && rowClicked.emit(row)" mat-row></tr>
+  <tr
+    *matRowDef="let row; columns: displayedColumns()"
+    [attr.tabindex]="rowClickedObserved() ? 0 : null"
+    [style]="rowClickedObserved() ? 'cursor: pointer' : ''"
+    (click)="rowClickedObserved() && rowClicked.emit(row)"
+    (keydown.enter)="rowClickedObserved() && $event.target === $event.currentTarget && rowClicked.emit(row)"
+    mat-row></tr>
 </table>
 <div class="spacer"></div>
 @if (paging() && dataset()) {

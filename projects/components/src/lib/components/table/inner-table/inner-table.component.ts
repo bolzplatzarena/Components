@@ -1,4 +1,4 @@
-import { DatePipe, LowerCasePipe } from '@angular/common';
+import { LowerCasePipe } from '@angular/common';
 import { AfterViewInit, ChangeDetectionStrategy, Component, inject, input, OnChanges, output, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
@@ -9,9 +9,10 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { FaIconLibrary, FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconName } from '@fortawesome/fontawesome-svg-core';
 import { faAddressCard, faEllipsisVertical, faSkullCrossbones } from '@fortawesome/free-solid-svg-icons';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Dictionary } from '../../../models/dictionary.model';
 import { EnumKeyPipe } from '../../../pipes/enum-key.pipe';
+import { LocalizedDatePipe } from '../../../pipes/localized-date.pipe';
 
 export enum ColumnType {
   Unknown = -1,
@@ -33,9 +34,9 @@ export interface ColumnConfig<T> {
   styleUrl: './inner-table.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe,
     EnumKeyPipe,
     FontAwesomeModule,
+    LocalizedDatePipe,
     LowerCasePipe,
     MatButtonModule,
     MatMenuModule,
@@ -73,6 +74,7 @@ export class InnerTableComponent<T> implements OnChanges, AfterViewInit {
   readonly sort = viewChild(MatSort);
 
   protected readonly ColumnType = ColumnType;
+  protected readonly currentLang = inject(TranslateService).currentLang;
 
   constructor() {
     // default icons of the table; custom editIcon/deleteIcon must be registered by the app
@@ -114,15 +116,17 @@ export class InnerTableComponent<T> implements OnChanges, AfterViewInit {
     this.editEvent.emit(item);
   }
 
+  /** The value a cell shows and is sorted by. */
+  protected getValue(item: T, column: string): unknown {
+    return this.columnConfig()?.[column]?.getter?.(item) ?? item[column as keyof T];
+  }
+
   private getSortingAccessor(item: T, property: string): string | number | null {
     const config = this.columnConfig()?.[property];
-    const value = config?.getter ? config.getter(item) : item[property as keyof T];
+    const value = this.getValue(item, property);
     if (value === null || value === undefined) {
       // MatTableDataSource sorts null consistently to one end, NaN or 'undefined' would not
       return null;
-    }
-    if (config?.getter) {
-      return value as string | number;
     }
     switch (config?.type) {
       case ColumnType.Number:
@@ -130,6 +134,6 @@ export class InnerTableComponent<T> implements OnChanges, AfterViewInit {
       case ColumnType.Date:
         return new Date(value as Date | string | number).getTime();
     }
-    return String(value);
+    return config?.getter ? (value as string | number) : String(value);
   }
 }
