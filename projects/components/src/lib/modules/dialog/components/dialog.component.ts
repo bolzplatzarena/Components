@@ -13,6 +13,11 @@ export abstract class DialogComponent<R, D extends DialogData = DialogData> {
   protected readonly dialogRef = inject<MatDialogRef<unknown, R>>(MatDialogRef);
   readonly data = inject<D>(MAT_DIALOG_DATA);
 
+  /** Whether Enter submits the dialog from anywhere, not only while the OK button has the focus. */
+  get submitsOnEnter(): boolean {
+    return this.registerEnterKey;
+  }
+
   constructor() {
     const subscription = this.dialogRef.keydownEvents().subscribe(event => {
       if (this.registerEscKey && event.key === 'Escape') {
