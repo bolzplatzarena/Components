@@ -60,6 +60,15 @@ describe('InnerTableComponent sorting', () => {
     expect(sortBy([{ name: 'ten', level: 10 }, { name: 'nine', level: 9 }], 'level')).toEqual(['nine', 'ten']);
   });
 
+  it('sorts dates chronologically without date configuration', () => {
+    const rows = [
+      { name: 'later', birthday: new Date(2024, 0, 1) }, // Monday
+      { name: 'earlier', birthday: new Date(2023, 0, 4) }, // Wednesday
+    ];
+
+    expect(sortBy(rows, 'birthday')).toEqual(['earlier', 'later']);
+  });
+
   it('treats missing getter values like missing column values', () => {
     const rows = [{ name: 'b', level: 2 }, { name: 'none' }, { name: 'a', level: 1 }];
     const getLevel = (row: Row): number | undefined => row.level;

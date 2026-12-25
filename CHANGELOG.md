@@ -9,6 +9,7 @@ First release since 0.21.0. Contains breaking changes, see [Migration from 0.21 
 ### Breaking changes
 
 - button: a button inside a form only submits it with `[submit]="true"`. Before, every click submitted the form.
+- button: while loading it is only blocked with `aria-disabled`, no longer with `disabled`, so that it keeps the focus. Tests that check `disabled` need a change.
 - table: `cssClass` of a column is now also set on its data cells, not only on the header.
 - Requires Angular 22, Angular Material 22, `@ngx-translate/core` 18 and `@fortawesome/angular-fontawesome` 5.
 - `ComponentsModule` was removed. Use `providePaginatorTexts()` instead of `importProvidersFrom(ComponentsModule)`.
@@ -31,7 +32,6 @@ First release since 0.21.0. Contains breaking changes, see [Migration from 0.21 
 
 ### Fixes
 
-- button: keeps the keyboard focus while loading.
 - button: loading state resets when the action throws, and updates in zoneless apps.
 - table: date columns sort chronologically, rows with missing values sort consistently.
 - table: `editIcon` and `deleteIcon` inputs reach the inner table.
