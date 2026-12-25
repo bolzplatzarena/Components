@@ -29,19 +29,32 @@ describe('ButtonComponent (zoneless)', () => {
     getButton(fixture).click();
     await settle();
     expect(getSpinner(fixture)).not.toBeNull();
-    expect(getButton(fixture).disabled).toBe(true);
+    expect(getButton(fixture).getAttribute('aria-disabled')).toBe('true');
 
     finish();
     await settle();
     expect(getSpinner(fixture)).toBeNull();
-    expect(getButton(fixture).disabled).toBe(false);
+    expect(getButton(fixture).getAttribute('aria-disabled')).toBeNull();
+  });
+
+  it('keeps the focus while loading, but ignores further clicks', async () => {
+    const action = jest.fn(() => new Promise<void>(() => undefined));
+    const fixture = await createButton(action);
+    const button = getButton(fixture);
+    const click = (): boolean => button.dispatchEvent(new MouseEvent('click', { cancelable: true }));
+    expect(click()).toBe(true);
+    await settle();
+
+    expect(button.disabled).toBe(false);
+    expect(click()).toBe(false);
+    expect(action).toHaveBeenCalledTimes(1);
   });
 
   it('resets the loading state when the action throws', async () => {
     const fixture = await createButton(() => Promise.reject(new Error('failed')));
 
     // the error is rethrown on purpose so the app's ErrorHandler sees it
-    await expect((fixture.componentInstance as unknown as { click: () => Promise<void> }).click()).rejects.toThrow('failed');
+    await expect((fixture.componentInstance as unknown as { click: (event: Event) => Promise<void> }).click(new Event('click'))).rejects.toThrow('failed');
     await settle();
     expect(getSpinner(fixture)).toBeNull();
     expect(getButton(fixture).disabled).toBe(false);

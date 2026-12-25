@@ -1,9 +1,9 @@
 @if (type() === 'icon') {
-  <button matIconButton [type]="submit() ? 'submit' : 'button'" [attr.aria-label]="ariaLabel()" [disabled]="disabled() || loading()" [color]="color()" (click)="click()">
+  <button matIconButton [type]="submit() ? 'submit' : 'button'" [attr.aria-label]="ariaLabel()" [disabled]="disabled() || loading()" [disabledInteractive]="loading()" [color]="color()" (click)="click($event)">
     <ng-container *ngTemplateOutlet="content"></ng-container>
   </button>
 } @else {
-  <button [matButton]="appearance()" [type]="submit() ? 'submit' : 'button'" [attr.aria-label]="ariaLabel()" [disabled]="disabled() || loading()" [color]="color()" (click)="click()">
+  <button [matButton]="appearance()" [type]="submit() ? 'submit' : 'button'" [attr.aria-label]="ariaLabel()" [disabled]="disabled() || loading()" [disabledInteractive]="loading()" [color]="color()" (click)="click($event)">
     <ng-container *ngTemplateOutlet="content"></ng-container>
   </button>
 }

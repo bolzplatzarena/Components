@@ -50,6 +50,9 @@ export class InnerStrapiRendererComponent {
   protected readonly firstImageIndex = computed(() => this.content().findIndex(node => node.type === 'image'));
 
   protected readonly isParagraph = (node: StrapiNode): node is ParagraphBlockNode => node.type === 'paragraph';
+  /** Blank lines in the editor, shown like in the official renderer of Strapi. An empty p would have no height. */
+  protected readonly isEmptyParagraph = (node: StrapiNode): boolean =>
+    node.type === 'paragraph' && node.children.length === 1 && node.children[0].type === 'text' && node.children[0].text === '';
   protected readonly isText = (node: StrapiNode): node is TextInlineNode => node.type === 'text';
   protected readonly isLink = (node: StrapiNode): node is LinkInlineNode => node.type === 'link';
   protected readonly isHeading = (node: StrapiNode): node is HeadingBlockNode => node.type === 'heading';

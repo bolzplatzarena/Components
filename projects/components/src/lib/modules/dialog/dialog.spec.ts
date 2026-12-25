@@ -108,6 +108,18 @@ describe('FormDialogComponent', () => {
     expect(getOkText(PlainDialogWithFormPropertyComponent)).toContain('(Enter)');
   });
 
+  it('mentions Esc on the cancel button only where Esc works', () => {
+    const getCancelText = (registerEscKey: boolean): string => {
+      const fixture = TestBed.createComponent(NameDialogComponent);
+      (fixture.componentInstance as unknown as { registerEscKey: boolean }).registerEscKey = registerEscKey;
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector('button').textContent;
+    };
+
+    expect(getCancelText(true)).toContain('(Esc)');
+    expect(getCancelText(false)).not.toContain('(Esc)');
+  });
+
   it('closes with the form value when valid', () => {
     const dialog = TestBed.createComponent(NameDialogComponent).componentInstance;
     dialog.form.setValue({ name: 'Thor' });

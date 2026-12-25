@@ -18,6 +18,11 @@ export abstract class DialogComponent<R, D extends DialogData = DialogData> {
     return this.registerEnterKey;
   }
 
+  /** Whether Escape closes the dialog. */
+  get closesOnEsc(): boolean {
+    return this.registerEscKey;
+  }
+
   constructor() {
     const subscription = this.dialogRef.keydownEvents().subscribe(event => {
       if (this.registerEscKey && event.key === 'Escape') {

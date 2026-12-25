@@ -31,19 +31,24 @@ First release since 0.21.0. Contains breaking changes, see [Migration from 0.21 
 
 ### Fixes
 
+- button: keeps the keyboard focus while loading.
 - button: loading state resets when the action throws, and updates in zoneless apps.
 - table: date columns sort chronologically, rows with missing values sort consistently.
 - table: `editIcon` and `deleteIcon` inputs reach the inner table.
 - table: paginator labels update when translations change.
 - table: dates follow the current ngx-translate language if its Angular locale data is registered.
 - table: `getter` values are also shown in date and enum columns, not only used for sorting.
+- table: text is sorted by the rules of the current language (Ä next to A, upper and lower case mixed), and numbers sort numerically without `ColumnType.Number`.
+- table: `getter` may return a `Date` or nothing.
 - table: clickable rows can be focused and activated with the Enter key.
 - table: progress bar and action button have a translated label for screen readers. The progress bar uses the new translation key `bpa.components.table.loading`.
 - table: layout uses plain CSS, so it no longer needs tailwind in the consuming app.
 - dialog: the Enter key does not submit invalid forms.
-- dialog: the OK button only mentions Enter where the key submits the dialog.
+- dialog: the OK button only mentions Enter where the key submits the dialog, the cancel button only mentions Esc where it closes it.
+- dialog: the types `DialogData` and `FormDialogData` are exported.
 - strapi: strikethrough text is rendered, inline code keeps its formatting with other marks, code blocks keep whitespace.
 - strapi: line breaks inside text blocks are kept, and no extra spaces are added around formatted text.
+- strapi: empty paragraphs are shown as blank lines.
 - strapi: lists render valid HTML, nested lists are placed inside the preceding item.
 - strapi: images always get an alt text, falling back to the caption.
 

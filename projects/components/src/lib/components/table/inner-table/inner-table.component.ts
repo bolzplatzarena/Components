@@ -26,7 +26,7 @@ export enum ColumnType {
 export interface ColumnConfig<T> {
   type: ColumnType;
   args?: Dictionary<unknown>;
-  getter?: (item: T) => string | number;
+  getter?: (item: T) => string | number | Date | null | undefined;
   cssClass?: string;
   /** Format of date columns as in the Angular date pipe, e.g. 'short' or 'dd.MM.yyyy'. */
   format?: string;
@@ -111,8 +111,7 @@ export class InnerTableComponent<T> implements OnChanges, AfterViewInit {
     if (sort) {
       this.dataSource.sort = sort;
     }
-    // Material types the accessor as string | number, but its sortData handles null explicitly
-    this.dataSource.sortingDataAccessor = (item: T, property: string): string | number => this.getSortingAccessor(item, property) as string | number;
+    this.dataSource.sortData = (data: T[], matSort: MatSort): T[] => this.sortData(data, matSort);
     // search what the user sees, not the raw values
     this.dataSource.filterPredicate = (item: T, filter: string): boolean => this.columns().some(column => this.getText(item, column).toLowerCase().includes(filter));
     this.dataSource.filter = this.getFilter();
@@ -172,11 +171,35 @@ export class InnerTableComponent<T> implements OnChanges, AfterViewInit {
     return getter ? getter(item) : item[column as keyof T];
   }
 
-  private getSortingAccessor(item: T, property: string): string | number | null {
+  /** Unlike the default of Material, sorts text by the rules of the current language, e.g. Ä next to A. */
+  private sortData(data: T[], { active, direction }: MatSort): T[] {
+    if (!active || !direction) {
+      return data;
+    }
+    const collator = this.getCollator();
+    const compare = (a: string | number | null, b: string | number | null): number => {
+      if (a === null || b === null) {
+        return Number(a !== null) - Number(b !== null);
+      }
+      return typeof a === 'number' && typeof b === 'number' ? a - b : collator.compare(String(a), String(b));
+    };
+    const factor = direction === 'asc' ? 1 : -1;
+    return data.sort((a, b) => factor * compare(this.getSortValue(a, active), this.getSortValue(b, active)));
+  }
+
+  private getCollator(): Intl.Collator {
+    try {
+      return new Intl.Collator(this.translate.currentLang() ?? undefined, { numeric: true });
+    } catch {
+      // the language of the app is not a valid locale, e.g. de_DE
+      return new Intl.Collator(undefined, { numeric: true });
+    }
+  }
+
+  private getSortValue(item: T, property: string): string | number | null {
     const config = this.columnConfig()?.[property];
     const value = this.getValue(item, property);
     if (value === null || value === undefined) {
-      // MatTableDataSource sorts null consistently to one end, NaN or 'undefined' would not
       return null;
     }
     switch (config?.type) {
@@ -185,6 +208,6 @@ export class InnerTableComponent<T> implements OnChanges, AfterViewInit {
       case ColumnType.Date:
         return new Date(value as Date | string | number).getTime();
     }
-    return config?.getter ? (value as string | number) : String(value);
+    return typeof value === 'number' ? value : String(value);
   }
 }
