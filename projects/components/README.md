@@ -4,26 +4,27 @@ This library includes components for angular.
 
 ## Get started
 
-This library uses the following tools / libraries:
+```
+npm install @bolzplatzarena/components @angular/material @fortawesome/angular-fontawesome @fortawesome/free-solid-svg-icons @ngx-translate/core
+```
 
-- @fortawesome/angular-fontawesome
-- @fortawesome/free-solid-svg-icons
-- @ngx-translate/core
-
-The components are fully translatable but the configuration needs to be done by your own in you application or libray:
+No module is needed, import the components where you use them. All texts are translated with ngx-translate:
 
 ```
 import * as en from './i18n/en.json';
 
-export class AppModule {
-  constructor(translate: TranslateService) {
+bootstrapApplication(AppComponent, { providers: [provideTranslateService()] });
+
+export class AppComponent {
+  constructor() {
+    const translate = inject(TranslateService);
     translate.setTranslation('en', en, true);
     translate.use('en');
   }
 }
 ```
 
-The example could be find in the repository.
+The [demo app](https://github.com/bolzplatzarena/Components/tree/main/src/app) in the repository shows all components.
 
 ## Entry points
 
@@ -33,7 +34,7 @@ Every feature has its own entry point, so you only bundle what you use. The prim
 |---|---|
 | `@bolzplatzarena/components` | `EnumKeyPipe`, `getTranslatableFrom`, `getKeyString`, `isDefined`, `SelectOption` |
 | `@bolzplatzarena/components/table` | `TableComponent`, `CellTemplateDirective`, `ColumnConfig`, `ColumnType`, `RowAction`, `providePaginatorTexts`, `PaginatorTexts` |
-| `@bolzplatzarena/components/dialog` | `DialogService`, `DialogComponent`, `FormDialogComponent`, `DialogLayoutComponent`, `ConfirmOptions`, `DialogOptions` |
+| `@bolzplatzarena/components/dialog` | `DialogService`, `DialogComponent`, `FormDialogComponent`, `DialogLayoutComponent`, `ConfirmOptions`, `DialogOptions`, `DialogData`, `FormDialogData` |
 | `@bolzplatzarena/components/button` | `ButtonComponent` |
 | `@bolzplatzarena/components/strapi` | `StrapiRendererComponent`, `StrapiBlockDirective`, `StrapiBlockType`, `RootNode`, `StrapiNode` |
 
@@ -56,6 +57,7 @@ The only inputs needed are `columns` and `dataset`.
 ### Sorting
 
 Sorting is enabled by default but it can be disabled by setting `sortable` to false.
+Text is sorted by the rules of the current language. Use `ColumnType.Number` for numbers that arrive as text.
 Set the initial order with `[defaultSort]="{ active: 'name', direction: 'asc' }"`.
 
 ### Filter
@@ -183,7 +185,42 @@ await this.dialog.confirm('dialog.confirm_delete', () => this.delete(item), { ok
 this.dialog.open(MyDialogComponent, data, { width: '600px' });
 ```
 
-In your own dialogs set the labels with the `okayKey` and `cancelKey` inputs of `bpa-dialog-layout`.
+The title and text of `confirm` are the translations of `dialog.confirm_delete.title` and `dialog.confirm_delete.content`.
+The default button labels are:
+
+```
+  "bpa": {
+    "global": { "no": "Abbrechen", "okay": "Okay" }
+  },
+```
+
+### Own dialogs
+
+Extend `DialogComponent`, or `FormDialogComponent` for a form. The form dialog closes with the value of the form,
+and its OK button is disabled while the form is invalid. `bpa-dialog-layout` adds title and buttons, set their labels with
+`okayKey` and `cancelKey`.
+
+```
+@Component({
+  imports: [DialogLayoutComponent, MatFormFieldModule, MatInputModule, ReactiveFormsModule],
+  template: `
+    <bpa-dialog-layout [dialog]="this" translateKey="dialog.rename">
+      <form [formGroup]="form">
+        <mat-form-field><input matInput formControlName="name" /></mat-form-field>
+      </form>
+    </bpa-dialog-layout>
+  `,
+})
+export class RenameDialogComponent extends FormDialogComponent<{ name: string }, Hero> {
+  // Enter submits the dialog, by default only Esc is handled
+  protected override registerEnterKey = true;
+
+  readonly form = inject(FormBuilder).nonNullable.group({ name: [this.data.item?.name ?? '', Validators.required] });
+}
+
+this.dialog.open<RenameDialogComponent, { name: string } | undefined>(RenameDialogComponent, { item: hero })
+  .subscribe(value => value && this.rename(hero, value.name));
+```
 
 ## Button
 
@@ -196,6 +233,17 @@ The `type` is `raised`, `stroked`, `flat`, `text` or `icon`. Set `ariaLabel` for
 
 Inside a form it submits only with `[submit]="true"`. The `function` is then also called for Enter in a form field,
 and it is called even if the form is invalid.
+
+## Enum helpers
+
+`getTranslatableFrom` turns an enum into options for a select, `enumKey` shows the key of an enum value:
+
+```
+// labelTranslateKey is 'hero.types.' + key in lower case
+readonly items = getTranslatableFrom<HeroType>(HeroType, 'hero.types');
+
+{{ HeroType.Scientist | enumKey: HeroType }}
+```
 
 ## Migration from 0.21 to 0.22
 
@@ -225,7 +273,7 @@ There is a single entry point for the strap called ```@bolzplatzarena/components
 
 The component supports all types of the strapi blocks editor:
 
-- paragraph
+- paragraph (empty paragraphs are kept as blank lines)
 - simple text
   - bold
   - italic

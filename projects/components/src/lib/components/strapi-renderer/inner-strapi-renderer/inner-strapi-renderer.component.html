@@ -1,6 +1,8 @@
 @for (contentNode of content(); track $index) {
   @if (templates()[contentNode.type]; as template) {
     <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: contentNode }"></ng-container>
+  } @else if (isEmptyParagraph(contentNode)) {
+    <br />
   } @else if (isParagraph(contentNode)) {
     <p>
       <bpa-inner-strapi-renderer [content]="contentNode.children" [debug]="debug()"></bpa-inner-strapi-renderer>

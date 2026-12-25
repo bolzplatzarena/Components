@@ -3,12 +3,11 @@ import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatTabsModule} from '@angular/material/tabs';
 import {RootNode, StrapiBlockDirective, StrapiRendererComponent} from '@bolzplatzarena/components/strapi';
 import {FaIconLibrary} from '@fortawesome/angular-fontawesome';
-import { faArrowUp, faEllipsisVertical, faFile, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {CodeBlockComponent} from './components/code-block/code-block.component';
 import {DialogsComponent} from './components/dialogs/dialogs.component';
 import {EnumComponent} from './components/enum/enum.component';
-import {FileListComponent} from './components/file-list/file-list.component';
 import {FullTableComponent} from './components/full-table/full-table.component';
 import {GettingStartedComponent} from './components/getting-started/getting-started.component';
 import {LoadingComponent} from './components/loading/loading.component';
@@ -26,7 +25,6 @@ import * as en from './i18n/en.json';
     TableComponent,
     DialogsComponent,
     EnumComponent,
-    FileListComponent,
     TranslatePipe,
     FullTableComponent,
     GettingStartedComponent,
@@ -449,17 +447,13 @@ export class AppComponent {
   ];
 
   constructor() {
-    const library = inject(FaIconLibrary);
     const translate = this.translate;
 
     translate.setTranslation('en', en, true);
     translate.setTranslation('de', de, true);
     translate.use('de');
 
-    library.addIcons(faArrowUp);
-    library.addIcons(faFile);
-    library.addIcons(faEllipsisVertical);
-    library.addIcons(faTrash);
+    inject(FaIconLibrary).addIcons(faArrowUp);
   }
 
   protected setLanguage(lang: string): void {

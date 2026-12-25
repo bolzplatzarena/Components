@@ -5,6 +5,6 @@
   <ng-content></ng-content>
 </div>
 <mat-dialog-actions align="end">
-  <button mat-button (click)="close()">{{ cancelKey() | translate }} (Esc)</button>
+  <button mat-button (click)="close()">{{ cancelKey() | translate }}{{ dialog().closesOnEsc ? ' (Esc)' : '' }}</button>
   <button mat-button [disabled]="(valid$ | async) !== true" (click)="submit()" cdkFocusInitial>{{ okayKey() | translate }}{{ enterHint ? ' (Enter)' : '' }}</button>
 </mat-dialog-actions>

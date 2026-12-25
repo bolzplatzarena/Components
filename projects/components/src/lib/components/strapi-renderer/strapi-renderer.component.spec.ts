@@ -119,6 +119,15 @@ describe('StrapiRendererComponent', () => {
     expect(fixture.nativeElement.querySelector('p').textContent).toBe('a\nbcd');
   });
 
+  it('keeps blank lines', () => {
+    const fixture = TestBed.createComponent(StrapiRendererComponent);
+    fixture.componentRef.setInput('content', ['a', '', 'b'].map(text => ({ type: 'paragraph', children: [{ type: 'text', text }] })));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('p').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('br').length).toBe(1);
+  });
+
   it('loads all images lazily by default', () => {
     expect(render(false).map(img => img.getAttribute('loading'))).toEqual(['lazy', 'lazy']);
   });

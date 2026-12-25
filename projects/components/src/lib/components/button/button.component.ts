@@ -29,7 +29,12 @@ export class ButtonComponent {
     return type === 'icon' ? 'text' : APPEARANCES[type];
   });
 
-  protected async click(): Promise<void> {
+  protected async click(event: Event): Promise<void> {
+    if (this.loading()) {
+      // the button stays focusable while loading, so it still gets clicks and would submit its form
+      event.preventDefault();
+      return;
+    }
     this.loading.set(true);
     try {
       await this.function()?.();

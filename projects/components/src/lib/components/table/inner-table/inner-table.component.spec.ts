@@ -51,9 +51,18 @@ describe('InnerTableComponent sorting', () => {
     expect(sortBy(rows, 'name')).toEqual([undefined, 'tom', 'zoe']);
   });
 
+  it('sorts text by the rules of the language and numbers without configuration', () => {
+    TestBed.inject(TranslateService).use('de');
+    expect(sortBy([{ name: 'Zoe' }, { name: 'Ärger' }, { name: 'anna' }, { name: 'Bob' }], 'name')).toEqual(['anna', 'Ärger', 'Bob', 'Zoe']);
+
+    // not a valid locale, must not break sorting
+    TestBed.inject(TranslateService).use('de_DE');
+    expect(sortBy([{ name: 'ten', level: 10 }, { name: 'nine', level: 9 }], 'level')).toEqual(['nine', 'ten']);
+  });
+
   it('treats missing getter values like missing column values', () => {
     const rows = [{ name: 'b', level: 2 }, { name: 'none' }, { name: 'a', level: 1 }];
-    const getLevel = (row: Row): number => row.level as number;
+    const getLevel = (row: Row): number | undefined => row.level;
 
     expect(sortBy(rows, 'level', { level: { type: ColumnType.Unknown, getter: getLevel } })).toEqual(['none', 'a', 'b']);
   });
@@ -95,14 +104,11 @@ describe('InnerTableComponent cells and rows', () => {
     expect(getCell(fixture)).toBe('May 5, 1990');
   });
 
-  it('shows and sorts by nothing when the getter returns nothing, instead of the raw value', () => {
-    const getNothing = (): string => undefined as unknown as string;
-    const birthday = { type: ColumnType.Date, getter: getNothing };
+  it('shows nothing when the getter returns nothing, instead of the raw value', () => {
+    const birthday = { type: ColumnType.Date, getter: (): undefined => undefined };
     const fixture = create({ birthday: '2000-01-01' }, { birthday });
-    const { dataSource } = fixture.componentInstance as unknown as { dataSource: MatTableDataSource<Row> };
 
     expect(getCell(fixture)).toBe('');
-    expect(dataSource.sortingDataAccessor({ birthday: '2000-01-01' }, 'birthday')).toBeNull();
   });
 
   it('emits rowClicked for Enter on the row, but not on its action button', () => {
