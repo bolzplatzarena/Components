@@ -1,19 +1,16 @@
-@switch (type()) {
-  @case ('raised') {
-    <button mat-raised-button [disabled]="disabled() || loading()" [color]="color()" (click)="click()">
-      <ng-container *ngTemplateOutlet="content"></ng-container>
-    </button>
-  }
-  @case ('stroked') {
-    <button mat-stroked-button [disabled]="disabled() || loading()" [color]="color()" (click)="click()">
-      <ng-container *ngTemplateOutlet="content"></ng-container>
-    </button>
-  }
+@if (type() === 'icon') {
+  <button matIconButton [type]="submit() ? 'submit' : 'button'" [attr.aria-label]="ariaLabel()" [disabled]="disabled() || loading()" [color]="color()" (click)="click()">
+    <ng-container *ngTemplateOutlet="content"></ng-container>
+  </button>
+} @else {
+  <button [matButton]="appearance()" [type]="submit() ? 'submit' : 'button'" [attr.aria-label]="ariaLabel()" [disabled]="disabled() || loading()" [color]="color()" (click)="click()">
+    <ng-container *ngTemplateOutlet="content"></ng-container>
+  </button>
 }
 
 <ng-template #content>
   <ng-content></ng-content>
   @if (loading()) {
-    <mat-spinner color="primary" [strokeWidth]="2" [diameter]="20" style="position: absolute; left: 50%; top: 0; margin-left: -10px"> </mat-spinner>
+    <mat-spinner color="primary" [strokeWidth]="2" [diameter]="20" aria-hidden="true" style="position: absolute; left: 50%; top: 50%; margin: -10px 0 0 -10px"> </mat-spinner>
   }
 </ng-template>

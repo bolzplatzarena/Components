@@ -46,4 +46,25 @@ describe('ButtonComponent (zoneless)', () => {
     expect(getSpinner(fixture)).toBeNull();
     expect(getButton(fixture).disabled).toBe(false);
   });
+
+  it('supports all types and submits forms only when asked to', async () => {
+    const fixture = await createButton(() => Promise.resolve());
+    const classes = { raised: 'mat-mdc-raised-button', stroked: 'mat-mdc-outlined-button', flat: 'mat-mdc-unelevated-button', text: 'mat-mdc-button', icon: 'mat-mdc-icon-button' };
+    for (const [type, cssClass] of Object.entries(classes)) {
+      fixture.componentRef.setInput('type', type);
+      await fixture.whenStable();
+      expect(getButton(fixture).classList).toContain(cssClass);
+      expect(getButton(fixture).type).toBe('button');
+    }
+
+    fixture.componentRef.setInput('submit', true);
+    fixture.componentRef.setInput('ariaLabel', 'Save');
+    fixture.componentRef.setInput('function', undefined);
+    await fixture.whenStable();
+    expect(getButton(fixture).type).toBe('submit');
+    expect(getButton(fixture).getAttribute('aria-label')).toBe('Save');
+    getButton(fixture).click();
+    await settle();
+    expect(getButton(fixture).disabled).toBe(false);
+  });
 });

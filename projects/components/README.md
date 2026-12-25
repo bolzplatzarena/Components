@@ -32,10 +32,10 @@ Every feature has its own entry point, so you only bundle what you use. The prim
 | Entry point | Contents |
 |---|---|
 | `@bolzplatzarena/components` | `EnumKeyPipe`, `getTranslatableFrom`, `getKeyString`, `isDefined`, `SelectOption` |
-| `@bolzplatzarena/components/table` | `TableComponent`, `ColumnConfig`, `ColumnType`, `providePaginatorTexts`, `PaginatorTexts` |
-| `@bolzplatzarena/components/dialog` | `DialogService`, `DialogComponent`, `FormDialogComponent`, `DialogLayoutComponent` |
+| `@bolzplatzarena/components/table` | `TableComponent`, `CellTemplateDirective`, `ColumnConfig`, `ColumnType`, `RowAction`, `providePaginatorTexts`, `PaginatorTexts` |
+| `@bolzplatzarena/components/dialog` | `DialogService`, `DialogComponent`, `FormDialogComponent`, `DialogLayoutComponent`, `ConfirmOptions`, `DialogOptions` |
 | `@bolzplatzarena/components/button` | `ButtonComponent` |
-| `@bolzplatzarena/components/strapi` | `StrapiRendererComponent`, `RootNode` |
+| `@bolzplatzarena/components/strapi` | `StrapiRendererComponent`, `StrapiBlockDirective`, `StrapiBlockType`, `RootNode`, `StrapiNode` |
 
 ## Usage
 
@@ -56,6 +56,12 @@ The only inputs needed are `columns` and `dataset`.
 ### Sorting
 
 Sorting is enabled by default but it can be disabled by setting `sortable` to false.
+Set the initial order with `[defaultSort]="{ active: 'name', direction: 'asc' }"`.
+
+### Filter
+
+`filter` shows only the rows that contain the given text in one of the visible columns. It searches the displayed text,
+so translated enum values and formatted dates are found. For columns with a cell template it searches the value of the column.
 
 ### Actions
 
@@ -70,6 +76,27 @@ Enable the actions you handle with the `actions` input. `edit` and `delete` add 
            (deleteEvent)="delete($event)"
            (rowClicked)="view($event)"></bpa-table>
 ```
+
+Add your own entries with `rowActions`. They appear between edit and delete, and the label is translated with
+`translateKey` + `action.` + `name`. Register the icon in the `FaIconLibrary`.
+
+```
+readonly rowActions: RowAction<Hero>[] = [
+  { name: 'promote', icon: 'arrow-up', action: hero => this.promote(hero), visible: hero => hero.level < 100 },
+];
+```
+
+### Custom cells
+
+Import `CellTemplateDirective` and add a template for the column. Sorting still uses the value of the column.
+
+```
+<bpa-table [columns]="['name', 'level']" [dataset]="data">
+  <ng-template bpaCell="name" let-hero><a [routerLink]="hero.id">{{ hero.name }}</a></ng-template>
+</bpa-table>
+```
+
+If the rows are clickable, call `$event.stopPropagation()` in the click handlers of buttons and links inside the cell.
 
 ### Small screens
 
@@ -99,10 +126,16 @@ import localeDe from '@angular/common/locales/de';
 registerLocaleData(localeDe);
 ```
 
+`format` takes a format of the date pipe, for example `{ type: ColumnType.Date, format: 'short' }`.
+
 #### Enum
 
 This configuration can be used if a property of the data is an enum type. The tables generates are translate key
 automatically, so you can use the translate config file to give the enum value a term.
+
+#### CSS class
+
+`cssClass` is set on the header and all cells of the column, for example to set the width or alignment.
 
 ### Paging
 
@@ -129,11 +162,40 @@ The following translation keys are used:
         "last-page": "Letzte Seite",
         "first-page": "Erste Seite",
         "previous-page": "Vorherige Seite",
-        "loading": "Tabelle wird geladen"
+        "loading": "Tabelle wird geladen",
+        "empty": "Keine Einträge"
       }
     }
   },
 ```
+
+## Dialogs
+
+`DialogService.confirm` asks for a confirmation, `open` shows your own dialog. Both take options of the Angular Material
+dialog, such as `width`, as last parameter. `confirm` also takes the translation keys of the button labels.
+Dialogs do not close on a click outside, set `disableClose: false` to allow it.
+
+```
+const confirmed = await this.dialog.confirm('dialog.confirm_delete');
+
+await this.dialog.confirm('dialog.confirm_delete', () => this.delete(item), { okayKey: 'global.delete', width: '480px' });
+
+this.dialog.open(MyDialogComponent, data, { width: '600px' });
+```
+
+In your own dialogs set the labels with the `okayKey` and `cancelKey` inputs of `bpa-dialog-layout`.
+
+## Button
+
+`bpa-button` shows a spinner and stays disabled until the promise of its `function` is settled.
+The `type` is `raised`, `stroked`, `flat`, `text` or `icon`. Set `ariaLabel` for icon buttons.
+
+```
+<bpa-button type="flat" [function]="save">Save</bpa-button>
+```
+
+Inside a form it submits only with `[submit]="true"`. The `function` is then also called for Enter in a form field,
+and it is called even if the form is invalid.
 
 ## Migration from 0.21 to 0.22
 
@@ -161,8 +223,7 @@ There is a single entry point for the strap called ```@bolzplatzarena/components
 
 ### Support
 
-The library is in experimental state and is not recommended for production use because it does not support all types of the strapi content.
-The component supports the following types:
+The component supports all types of the strapi blocks editor:
 
 - paragraph
 - simple text
@@ -177,7 +238,7 @@ The component supports the following types:
   - unordered
   - ordered
 - quote
-- code (no syntax highlighting)
+- code (no syntax highlighting, but the language is set as class, for example `language-typescript`)
 - image (url, width, height, alt)
 
 ### How to use it
@@ -204,6 +265,25 @@ Example template:
 
 <bpa-strapi-renderer [content]="strapiContent"></bpa-strapi-renderer>
 
+```
+
+### Custom blocks and router links
+
+Import `StrapiBlockDirective` to replace the output of a block type: `paragraph`, `heading`, `quote`, `code`, `image` or `link`.
+Lists cannot be replaced, but links inside them can. Render the children with another `bpa-strapi-renderer`, it uses the same templates.
+
+For example, open internal links with the Angular router (for URLs without query parameters or fragment):
+
+```
+<bpa-strapi-renderer [content]="strapiContent">
+  <ng-template bpaStrapiBlock="link" let-node>
+    @if (node.url.startsWith('/')) {
+      <a [routerLink]="node.url"><bpa-strapi-renderer [content]="node.children"></bpa-strapi-renderer></a>
+    } @else {
+      <a [href]="node.url"><bpa-strapi-renderer [content]="node.children"></bpa-strapi-renderer></a>
+    }
+  </ng-template>
+</bpa-strapi-renderer>
 ```
 
 ### Images

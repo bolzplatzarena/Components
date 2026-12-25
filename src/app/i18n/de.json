@@ -12,6 +12,7 @@
       "pipe": "Die Pipe gibt euch die Möglichkeit den Enum-Schlüssel in einer View zu nutzen. Dies ist vor allem dann wichtig, wenn das Enum nicht auf einem String basiert.",
       "dialogs": "Diese Bibliothek gibt einige Möglichkeiten, einfach Dialoge zu erstellen und vorgefertigte Dialoge zu nutzen.",
       "strapi": "Der Strapi-Renderer stellt Rich-Text-Blöcke aus Strapi (Absätze, Überschriften, Listen, Zitate, Code, Bilder und Links) dar. Mit debug = true werden nicht unterstützte Knoten als JSON ausgegeben. Bilder werden lazy geladen; steht oben ein Bild im sichtbaren Bereich, lädt prioritizeFirstImage = true das erste Bild sofort mit hoher Priorität (dazu ein preconnect zum Bildserver in index.html eintragen).",
+      "strapi_custom": "Mit ng-template bpaStrapiBlock ersetzt man die Darstellung eines Blocktyps, hier die der Zitate:",
       "loading_button": "Unterschiedliche Varianten des Loading-Buttons. Der Button ruft die übergebene Funktion auf, zeigt einen Spinner und bleibt deaktiviert, bis das zurückgegebene Promise abgeschlossen ist (auch im Fehlerfall).",
       "install": "Installiere die Bibliothek zusammen mit ihren Peer Dependencies.",
       "providers": "Ein Modul ist nicht nötig: Komponenten, Pipes und der DialogService werden direkt importiert bzw. injiziert, die Tabelle registriert ihre Icons selbst. Stelle ngx-translate bereit und optional providePaginatorTexts(), damit der Paginator der Tabelle übersetzt wird. Wer eigene Texte möchte, stellt stattdessen einen eigenen MatPaginatorIntl bereit.",
@@ -19,12 +20,16 @@
       "translations": "Alle Texte der Komponenten werden über ngx-translate übersetzt. Diese Schlüssel müssen in den Übersetzungsdateien vorhanden sein (oder man stellt einen eigenen MatPaginatorIntl bereit).",
       "outputs": "Outputs von bpa-table:",
       "actions_example": "Dieses Beispiel aktiviert über den Input actions das Aktionsmenü und den Klick auf eine Zeile.",
+      "custom_example": "Die Tabelle ist nach Level sortiert, der Name ist eine eigene Zelle und Befördern gibt es nur unter Level 100.",
+      "search": "Suchen",
       "columns_doc": {
         "date": "type: ColumnType.Date - der Wert (Date, ISO-String oder Zeitstempel) wird mit der Date-Pipe formatiert und chronologisch sortiert",
         "enum": "type: ColumnType.Enum, args: MyEnum - der Enum-Schlüssel wird über translateKey + Spalte + '.' + Schlüssel übersetzt",
         "number": "type: ColumnType.Number - die Spalte wird numerisch sortiert",
         "getter": "getter: (item) => Wert - eigener Wert zum Anzeigen und Sortieren",
-        "css": "cssClass - CSS-Klasse für die Kopfzelle, z. B. um die Breite festzulegen"
+        "css": "cssClass - CSS-Klasse für alle Zellen der Spalte, z. B. für Breite oder Ausrichtung",
+        "format": "format - Format für Datumsspalten wie bei der Date-Pipe, z. B. 'short' oder 'dd.MM.yyyy'",
+        "cell": "ng-template bpaCell=\"spalte\" - eigener Inhalt für die Zellen einer Spalte, let-item liefert die Zeile"
       },
       "options_doc": {
         "columns": "columns (Pflicht) - die anzuzeigenden Eigenschaften in dieser Reihenfolge",
@@ -36,7 +41,10 @@
         "page_size_options": "pageSizeOptions (Standard: [10, 20, 50]) - wählbare Seitengrößen",
         "progress_bar": "progressBar (Standard: 'always') - 'always', 'never' oder 'auto' (nur während des Ladens)",
         "actions": "actions (Standard: alles false) - { delete, edit, rowClicked } aktiviert das Aktionsmenü und den Klick auf eine Zeile",
-        "icons": "editIcon / deleteIcon (Standard: 'address-card' / 'skull-crossbones') - Font-Awesome-Icons der Aktionen"
+        "icons": "editIcon / deleteIcon (Standard: 'address-card' / 'skull-crossbones') - Font-Awesome-Icons der Aktionen",
+        "row_actions": "rowActions - weitere Aktionen für das Menü: { name, icon, action, visible? }; der Text kommt aus translateKey + 'action.' + name",
+        "default_sort": "defaultSort - Startsortierung, z. B. { active: 'name', direction: 'asc' }",
+        "filter": "filter - zeigt nur Zeilen, die den Text in einer der sichtbaren Spalten enthalten"
       },
       "outputs_doc": {
         "row_clicked": "rowClicked - eine Zeile wurde angeklickt (benötigt actions.rowClicked)",
@@ -44,13 +52,16 @@
         "delete": "deleteEvent - die Aktion Löschen wurde gewählt (benötigt actions.delete)"
       },
       "button_doc": {
-        "type": "type (Pflicht) - 'raised' oder 'stroked'",
-        "function": "function (Pflicht) - () => Promise<void> | void, wird beim Klick aufgerufen; als Arrow-Function-Property definieren, wenn this benötigt wird",
+        "type": "type (Pflicht) - 'raised', 'stroked', 'flat', 'text' oder 'icon'",
+        "function": "function - () => Promise<void> | void, wird beim Klick aufgerufen; als Arrow-Function-Property definieren, wenn this benötigt wird",
         "color": "color (Standard: 'primary') - 'primary', 'accent' oder 'warn'",
-        "disabled": "disabled (Standard: false) - deaktiviert den Button"
+        "disabled": "disabled (Standard: false) - deaktiviert den Button",
+        "submit": "submit (Standard: false) - schickt das umgebende Formular ab",
+        "aria_label": "ariaLabel - Beschriftung für Screenreader, nötig bei type 'icon'"
       }
     },
     "headline": {
+      "custom_table": "Filter, eigene Zellen und eigene Aktionen",
       "first": "Bolzplatzarena Components",
       "examples": "Beispiele",
       "table": "Die Tabelle",
@@ -85,7 +96,8 @@
         "last-page": "Letzte Seite",
         "first-page": "Erste Seite",
         "previous-page": "Vorherige Seite",
-        "loading": "Tabelle wird geladen"
+        "loading": "Tabelle wird geladen",
+        "empty": "Keine Einträge"
       }
     }
   },
@@ -105,6 +117,7 @@
         "actions": "Actions",
         "action": {
           "edit": "Mehr Details",
+          "promote": "Befördern",
           "delete": "Entlassen"
         }
       }
@@ -119,7 +132,9 @@
   "dialog": {
     "confirm_delete": {
       "title": "Löschen bestätigen",
-      "content": "Wollen Sie diesen Eintrag wirklich löschen?"
+      "content": "Wollen Sie diesen Eintrag wirklich löschen?",
+      "okay": "Löschen",
+      "cancel": "Behalten"
     },
     "simple_dialog": {
       "title": "Einfacher Dialog",
@@ -129,7 +144,8 @@
       "title": "Bestätigung",
       "content": "Der Service bietet die Möglichkeit nach eine Bestätigung zu fragen. Dabei kann man das Ergebnis selbst auswerden oder die Methode, welche aufgerufen werden soll gleich mitliefern.",
       "result": "confirm(translateKey) liefert ein Promise mit true oder false:",
-      "action": "confirm(translateKey, action) ruft die Aktion nur bei Okay auf und wartet auf sie:"
+      "action": "confirm(translateKey, action) ruft die Aktion nur bei Okay auf und wartet auf sie:",
+      "options": "Knopftexte (okayKey, cancelKey) und Optionen des Material-Dialogs wie width gibt man als letzten Parameter mit:"
     },
     "layout": {
       "title": "Layout gleich mitliefern lassen",

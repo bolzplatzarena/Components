@@ -25,7 +25,14 @@ this.dialog.open(SimpleComponent);`;
 const confirmed = await this.dialog.confirm('dialog.confirm_delete');
 
 // runs the action only when confirmed
-await this.dialog.confirm('dialog.confirm_delete', () => this.delete(item));`;
+await this.dialog.confirm('dialog.confirm_delete', () => this.delete(item));
+
+// own button texts and options of the Material dialog
+await this.dialog.confirm('dialog.confirm_delete', () => this.delete(item), {
+  okayKey: 'dialog.confirm_delete.okay',
+  cancelKey: 'dialog.confirm_delete.cancel',
+  width: '480px',
+});`;
   protected readonly layoutExample = `<bpa-dialog-layout [dialog]="this" translateKey="dialog.layout">
   <p>Dialog content</p>
 </bpa-dialog-layout>`;
@@ -51,6 +58,14 @@ this.dialog
 
   protected async openConfirmationWithAction(): Promise<void> {
     await this.dialog.confirm('dialog.confirm_delete', () => alert('Item deleted'));
+  }
+
+  protected async openConfirmationWithOptions(): Promise<void> {
+    await this.dialog.confirm('dialog.confirm_delete', () => alert('Item deleted'), {
+      okayKey: 'dialog.confirm_delete.okay',
+      cancelKey: 'dialog.confirm_delete.cancel',
+      width: '480px',
+    });
   }
 
   protected openCommon(): void {

@@ -18,6 +18,10 @@
 <div class="demo demo-row">
   <button mat-stroked-button type="button" (click)="openConfirmationWithAction()">Open dialog</button>
 </div>
+<p>{{ 'dialog.confirmation.options' | translate }}</p>
+<div class="demo demo-row">
+  <button mat-stroked-button type="button" (click)="openConfirmationWithOptions()">Open dialog</button>
+</div>
 <app-code-block [code]="confirmExample" language="typescript"></app-code-block>
 
 <h3>{{ 'dialog.layout.title' | translate }}</h3>

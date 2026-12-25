@@ -1,6 +1,8 @@
 import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { RootNode } from '../../models/strapi-content.model';
+import { StrapiBlockDirective } from './block-template.directive';
 import { StrapiRendererComponent } from './strapi-renderer.component';
 
 const createImage = (url: string): RootNode =>
@@ -9,6 +11,26 @@ const createImage = (url: string): RootNode =>
     image: { name: url, url, width: 100, height: 50, hash: url, ext: '.png', mime: 'image/png', size: 1, provider: 'local', createdAt: '', updatedAt: '' },
     children: [{ type: 'text', text: '' }],
   }) as unknown as RootNode;
+
+@Component({
+  imports: [StrapiBlockDirective, StrapiRendererComponent],
+  template: `
+    <bpa-strapi-renderer [content]="content">
+      <ng-template bpaStrapiBlock="quote" let-node>
+        <aside><bpa-strapi-renderer [content]="node.children"></bpa-strapi-renderer></aside>
+      </ng-template>
+      <ng-template bpaStrapiBlock="link" let-node>
+        <a class="custom" [href]="node.url"><bpa-strapi-renderer [content]="node.children"></bpa-strapi-renderer></a>
+      </ng-template>
+    </bpa-strapi-renderer>
+  `,
+})
+class CustomBlocksComponent {
+  readonly content: RootNode[] = [
+    { type: 'quote', children: [{ type: 'link', url: '/team', children: [{ type: 'text', text: 'Team', bold: true }] }] },
+    { type: 'paragraph', children: [{ type: 'text', text: 'intro' }] },
+  ];
+}
 
 describe('StrapiRendererComponent', () => {
   // the missing <link rel="preconnect"> warning is irrelevant in tests
@@ -35,6 +57,43 @@ describe('StrapiRendererComponent', () => {
 
     const alts = Array.from<HTMLImageElement>(fixture.nativeElement.querySelectorAll('img')).map(img => img.getAttribute('alt'));
     expect(alts).toEqual(['Team photo', '']);
+  });
+
+  it('renders every block type and text format', () => {
+    const createText = (value: string, format: object = {}): object => ({ type: 'text', text: value, ...format });
+    const fixture = TestBed.createComponent(StrapiRendererComponent);
+    fixture.componentRef.setInput('content', [
+      ...[1, 2, 3, 4, 5, 6].map(level => ({ type: 'heading', level, children: [createText(`h${level}`)] })),
+      { type: 'quote', children: [createText('quote')] },
+      { type: 'code', language: 'typescript', children: [createText('if (a) {\n  b();\n}')] },
+      { type: 'paragraph', children: [createText('b', { bold: true, underline: true }), createText('i', { italic: true, strikethrough: true }), createText('c', { code: true })] },
+      { type: 'paragraph', children: [{ type: 'link', url: 'https://example.com/', children: [createText('link')] }] },
+    ]);
+    fixture.detectChanges();
+    const query = (selector: string): HTMLElement => fixture.nativeElement.querySelector(selector);
+
+    for (const level of [1, 2, 3, 4, 5, 6]) {
+      expect(query(`h${level}`).textContent.trim()).toBe(`h${level}`);
+    }
+    expect(query('blockquote').textContent.trim()).toBe('quote');
+    expect(query('pre > code.language-typescript').textContent).toBe('if (a) {\n  b();\n}');
+    const [bold, italic] = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('p span'));
+    expect([bold.style.fontWeight, bold.style.textDecoration]).toEqual(['bold', 'underline']);
+    expect([italic.style.fontStyle, italic.style.textDecoration]).toEqual(['italic', 'line-through']);
+    expect(query('p code').textContent).toBe('c');
+    expect(query('a').getAttribute('href')).toBe('https://example.com/');
+    expect(query('a').textContent).toBe('link');
+  });
+
+  it('uses block templates, also for blocks nested in another template', () => {
+    const fixture = TestBed.createComponent(CustomBlocksComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+
+    expect(root.querySelector('blockquote')).toBeNull();
+    expect(root.querySelector('aside a.custom')?.getAttribute('href')).toBe('/team');
+    expect(root.querySelector('aside a.custom span')?.textContent).toBe('Team');
+    expect(root.querySelector('p')?.textContent).toBe('intro');
   });
 
   it('nests lists inside the preceding item with only valid list children', () => {

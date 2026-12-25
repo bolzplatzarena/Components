@@ -29,6 +29,8 @@ export interface ListItemInlineNode {
 
 export type DefaultInlineNode = TextInlineNode | LinkInlineNode;
 
+export type StrapiNode = RootNode | DefaultInlineNode;
+
 export interface ParagraphBlockNode {
   type: 'paragraph';
   children: DefaultInlineNode[];
@@ -42,7 +44,7 @@ export interface QuoteBlockNode {
 export interface CodeBlockNode {
   type: 'code';
   children: DefaultInlineNode[];
-  language: 'plaintext';
+  language?: string;
 }
 
 export interface HeadingBlockNode {

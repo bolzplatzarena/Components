@@ -75,6 +75,15 @@
             <bpa-strapi-renderer [content]="strapiContent" [debug]="true"></bpa-strapi-renderer>
           </div>
           <app-code-block [code]="strapiExample" language="html"></app-code-block>
+          <p>{{ 'content.text.strapi_custom' | translate }}</p>
+          <div class="demo">
+            <bpa-strapi-renderer [content]="strapiQuote">
+              <ng-template bpaStrapiBlock="quote" let-node>
+                <strong>„<bpa-strapi-renderer [content]="node.children"></bpa-strapi-renderer>“</strong>
+              </ng-template>
+            </bpa-strapi-renderer>
+          </div>
+          <app-code-block [code]="strapiCustomExample" language="html"></app-code-block>
         </section>
       }
     </ng-template>

@@ -1,5 +1,7 @@
 @for (contentNode of content(); track $index) {
-  @if (isParagraph(contentNode)) {
+  @if (templates()[contentNode.type]; as template) {
+    <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: contentNode }"></ng-container>
+  } @else if (isParagraph(contentNode)) {
     <p>
       <bpa-inner-strapi-renderer [content]="contentNode.children" [debug]="debug()"></bpa-inner-strapi-renderer>
     </p>
@@ -14,7 +16,7 @@
       <bpa-inner-strapi-renderer [content]="contentNode.children" [debug]="debug()"></bpa-inner-strapi-renderer>
     </bpa-quote-renderer>
   } @else if (isCode(contentNode)) {
-    <bpa-code-renderer>
+    <bpa-code-renderer [language]="contentNode.language">
       <bpa-inner-strapi-renderer [content]="contentNode.children" [debug]="debug()"></bpa-inner-strapi-renderer>
     </bpa-code-renderer>
   } @else if (isHeading(contentNode)) {

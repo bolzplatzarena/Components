@@ -7,6 +7,8 @@
   <li>{{ 'content.text.columns_doc.number' | translate }}</li>
   <li>{{ 'content.text.columns_doc.getter' | translate }}</li>
   <li>{{ 'content.text.columns_doc.css' | translate }}</li>
+  <li>{{ 'content.text.columns_doc.format' | translate }}</li>
+  <li>{{ 'content.text.columns_doc.cell' | translate }}</li>
 </ul>
 <app-code-block [code]="configExample" language="typescript"></app-code-block>
 
@@ -28,6 +30,25 @@
   </section>
 </div>
 <app-code-block [code]="staticExample" language="html"></app-code-block>
+
+<h3>{{ 'content.headline.custom_table' | translate }}</h3>
+<p>{{ 'content.text.custom_example' | translate }}</p>
+<div class="demo">
+  <label>{{ 'content.text.search' | translate }} <input #search type="search" (input)="filter.set(search.value)" /></label>
+  <bpa-table
+    [columnConfig]="customConfig"
+    [columns]="['name', 'level', 'type', 'birthday']"
+    [dataset]="data"
+    [pageSizeOptions]="[7, 14, 21]"
+    [filter]="filter()"
+    [defaultSort]="{ active: 'level', direction: 'desc' }"
+    [rowActions]="rowActions"
+    translateKey="hero.components.hero-list.">
+    <ng-template bpaCell="name" let-hero><strong>{{ hero.name }}</strong></ng-template>
+  </bpa-table>
+</div>
+<app-code-block [code]="customExample" language="html"></app-code-block>
+<app-code-block [code]="rowActionsExample" language="typescript"></app-code-block>
 
 <h3>{{ 'content.headline.no_paging' | translate }}</h3>
 <div class="demo">
@@ -73,6 +94,9 @@
   <li>{{ 'content.text.options_doc.progress_bar' | translate }}</li>
   <li>{{ 'content.text.options_doc.actions' | translate }}</li>
   <li>{{ 'content.text.options_doc.icons' | translate }}</li>
+  <li>{{ 'content.text.options_doc.row_actions' | translate }}</li>
+  <li>{{ 'content.text.options_doc.default_sort' | translate }}</li>
+  <li>{{ 'content.text.options_doc.filter' | translate }}</li>
 </ul>
 <h3>{{ 'content.headline.outputs' | translate }}</h3>
 <p>{{ 'content.text.outputs' | translate }}</p>
