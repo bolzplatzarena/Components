@@ -208,6 +208,9 @@ export class InnerTableComponent<T> implements OnChanges, AfterViewInit {
       case ColumnType.Date:
         return new Date(value as Date | string | number).getTime();
     }
+    if (value instanceof Date) {
+      return value.getTime();
+    }
     return typeof value === 'number' ? value : String(value);
   }
 }
